@@ -200,7 +200,12 @@ export default {
     client: "Client",
     title_: "Quote title",
     validUntil: "Valid until",
-    lineItems: "Line items",
+    lineItems: {
+      label: "Line Items",
+      qtyPlaceholder: "Qty",
+      unitPricePlaceholder: "Price",
+      addLine: "+ Add line"
+    },
     addLine: "+ Add line",
     notes: "Notes for client",
     margin: "Est. margin",
@@ -261,8 +266,48 @@ export default {
         signedByMessage: "Signed by {{name}}",
         convertTitle: "Convert to job?",
         convertMessage: "This will create a new scheduled job from this quote.",
-        jobCreated: "✓ Job created"
+        jobCreated: "✓ Job created",
+        errorConverting: "Could not create the job. Please try again."
       }
+    },
+    deleteConfirm: {
+      title: "Delete Quote",
+      message: "Are you sure you want to delete this quote? This action cannot be undone."
+    },
+    noClientEmail: "This client has no email address.",
+    emailedTitle: "Sent!",
+    emailedSentTo: "Quote sent to {{email}}",
+    emailFailedTitle: "Failed to send",
+    empty: "No quotes found",
+    emailShort: "Email",
+    preview: {
+      convertToJob: "Convert to job",
+      vatLine: "VAT ({{rate}}%)",
+      signature: {
+        signBtn: "Confirm & Sign"
+      }
+    },
+    modal: {
+      newTitle: "New Quote"
+    },
+    fields: {
+      client: "Client",
+      quoteTitle: "Quote Title",
+      validUntil: "Valid until",
+      vatRate: "VAT rate (%)",
+      notesForClient: "Notes for client"
+    },
+    totals: {
+      subtotal: "Subtotal",
+      total: "Total"
+    },
+    actions: {
+      createQuote: "Create quote"
+    },
+    lineTypes: {
+      labour: "Labour",
+      material: "Material",
+      other: "Other"
     }
   },
   invoices: {
@@ -1226,6 +1271,6 @@ export default {
   },
   actions: {
     loading: "Chargement...",
-    save: "Save..."
+    save: "Enregistrer"
   }
 };

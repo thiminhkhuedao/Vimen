@@ -200,7 +200,12 @@ export default {
     client: "Client",
     title_: "Titre du devis",
     validUntil: "Valable jusqu'au",
-    lineItems: "Lignes du devis",
+    lineItems: {
+      label: "Lignes de prestation / fourniture",
+      qtyPlaceholder: "Qté",
+      unitPricePlaceholder: "Prix",
+      addLine: "+ Ajouter une ligne"
+    },
     addLine: "+ Ajouter une ligne",
     notes: "Notes pour le client",
     margin: "Marge estimée",
@@ -270,11 +275,39 @@ export default {
     emailedSentTo: "Devis envoyé à {{email}}",
     emailedTitle: "Envoyé !",
     fields: {
-      vatRate: "Taux de TVA (%)"
+      vatRate: "Taux de TVA (%)",
+      client: "Client",
+      quoteTitle: "Titre du devis",
+      validUntil: "Valable jusqu'au",
+      notesForClient: "Notes pour le client"
     },
     noClientEmail: "Ce client n'a pas d'adresse email.",
     preview: {
-      vatLine: "TVA ({{rate}}%)"
+      vatLine: "TVA ({{rate}}%)",
+      convertToJob: "Convertir en chantier",
+      signature: {
+        signBtn: "Confirmer & Signer"
+      }
+    },
+    deleteConfirm: {
+      title: "Supprimer le devis",
+      message: "Êtes-vous sûr de vouloir supprimer ce devis ? Cette action est irréversible."
+    },
+    empty: "Aucun devis trouvé",
+    modal: {
+      newTitle: "Nouveau devis"
+    },
+    totals: {
+      subtotal: "Sous-total HT",
+      total: "Total TTC"
+    },
+    actions: {
+      createQuote: "Créer le devis"
+    },
+    lineTypes: {
+      labour: "Main-d'œuvre",
+      material: "Matériel",
+      other: "Autre"
     }
   },
   invoices: {
