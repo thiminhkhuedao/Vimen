@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ClerkProvider, useAuth } from "@clerk/clerk-expo";
+import { ClerkProvider, ClerkLoaded, useAuth } from "@clerk/clerk-expo";
 import * as SecureStore from "expo-secure-store";
 import * as Sentry from "@sentry/react-native";
 import { setClerkTokenGetter } from "../src/lib/supabase";
@@ -22,17 +22,29 @@ Sentry.init({
 
 configureStorage(AsyncStorage);
 
+// Stockage sécurisé de la session Clerk.
+// - getToken : si la valeur est illisible (ex. coffre restauré depuis une autre installation), on la supprime
+//   pour repartir d'un état propre au lieu de garder un client Clerk périmé.
+// - clearToken : appelé par Clerk à la déconnexion ; son absence laissait d'anciens jetons sur le téléphone.
 const tokenCache = {
   async getToken(key) {
     try {
       return await SecureStore.getItemAsync(key);
     } catch {
+      try { await SecureStore.deleteItemAsync(key); } catch { /* ignore */ }
       return null;
     }
   },
   async saveToken(key, value) {
     try {
       await SecureStore.setItemAsync(key, value);
+    } catch {
+      // ignore
+    }
+  },
+  async clearToken(key) {
+    try {
+      await SecureStore.deleteItemAsync(key);
     } catch {
       // ignore
     }
@@ -63,19 +75,30 @@ function PushNotificationRegistrar() {
   return null;
 }
 
+// Ne charge le profil et l'enregistrement des notifications que quand Clerk est prêt ET qu'une session existe :
+// avant, ces appels partaient dès le lancement, même sans session valide.
+function SignedInServices() {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded || !isSignedIn) return null;
+  return <PushNotificationRegistrar />;
+}
+
 export default function RootLayout() {
   return (
     <ErrorBoundary>
       <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
-            <ClerkToSupabaseBridge />
-            <PushNotificationRegistrar />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(auth)" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="(screens)" />
-            </Stack>
+            {/* ClerkLoaded : rien ne s'affiche avant que Clerk ait fini de se charger (évite de lire une session pas encore prête) */}
+            <ClerkLoaded>
+              <ClerkToSupabaseBridge />
+              <SignedInServices />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(auth)" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="(screens)" />
+              </Stack>
+            </ClerkLoaded>
           </SafeAreaProvider>
         </GestureHandlerRootView>
       </ClerkProvider>
