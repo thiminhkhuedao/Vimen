@@ -92,8 +92,15 @@ export default {
       missingRequirements: "Presque terminé — il manque encore : {{fields}}.",
       someFields: "certains champs obligatoires",
       unexpectedStatus: "Statut inattendu : {{status}}",
-      invalidCode: "Code invalide"
-    }
+      invalidCode: "Code invalide",
+      googleFailed: "Échec de la connexion avec Google. Réessaie."
+    },
+    continueGoogle: "Continuer avec Google",
+    orDivider: "OU",
+    googleTermsPrefix: "En continuant avec Google, tu acceptes la",
+    chooseUsernameTitle: "Choisis un nom d'utilisateur",
+    chooseUsernameSub: "Dernière étape pour terminer la création de ton compte.",
+    continueBtn: "Continuer"
   },
   nav: {
     dashboard: "Tableau de bord",

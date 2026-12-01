@@ -17,6 +17,29 @@ import { T, SS } from "../../src/styles/tokens";
 import { VERTICALS, getVerticalForProfession, getProfileFields } from "../../src/lib/professions";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 
+// Coordonnées bancaires : chiffrées en base. Si une valeur arrive encore chiffrée
+// (« enc:v1:... »), on ne l'affiche pas et on ne la renvoie JAMAIS à la sauvegarde.
+const BANK_KEYS = ["bank_account_holder", "iban", "bic", "bank_name", "sort_code", "account_number"];
+const clean = (v) => (typeof v === "string" && !v.startsWith("enc:v1:") ? v : "");
+
+// Délai de paiement : on enregistre une valeur NEUTRE (« immediate », « 7 », « 14 »,
+// « 30 »), la même que sur le site web, et on la traduit à l'affichage. Avant, on
+// enregistrait le texte affiché (« 14 days ») : un compte enregistré en anglais
+// restait en anglais dans ses factures, même après un changement de langue.
+const TERMS_KEYS = ["immediate", "7", "14", "30"];
+// Reconnaît aussi les anciennes valeurs en toutes lettres (« 14 days », « 30 jours »,
+// « Due on receipt »...). Une valeur inconnue (ex. « 45 days ») est conservée telle
+// quelle, pour ne pas la changer en silence à l'enregistrement.
+const normalizeTerms = (v) => {
+  const s = String(v ?? "").trim();
+  if (!s) return "14";
+  const low = s.toLowerCase();
+  if (TERMS_KEYS.includes(low)) return low;
+  if (/receipt|r[ée]ception|imm[ée]diat/.test(low)) return "immediate";
+  const n = low.match(/^(\d+)\s*(days?|jours?|j)?$/)?.[1];
+  return n && TERMS_KEYS.includes(n) ? n : s;
+};
+
 export default function SettingsScreen() {
   const insets       = useSafeAreaInsets();
   const { profile, setProfile, loading } = useProfile();
@@ -32,8 +55,6 @@ export default function SettingsScreen() {
     .map(v => ({ label: `${v.icon}  ${v.label}`, options: v.professions }))
     .concat([{ label: t("settings.account.otherProfession"), options: [t("settings.account.otherProfession")] }]);
 
-  const TERMS = t("settings.terms");
-
   useEffect(() => {
     if (profile) setForm({
       name:            profile.name            ?? "",
@@ -45,7 +66,10 @@ export default function SettingsScreen() {
       bank_name:       profile.bank_name        ?? "",
       sort_code:       profile.sort_code        ?? "",
       account_number:  profile.account_number   ?? "",
-      payment_terms:   profile.payment_terms    ?? "14 days",
+      bank_account_holder: clean(profile.bank_account_holder),
+      iban:            clean(profile.iban),
+      bic:             clean(profile.bic),
+      payment_terms:   normalizeTerms(profile.payment_terms),
       invoice_notes:   profile.invoice_notes    ?? "",
       booking_slug:    profile.booking_slug     ?? "",
       notif_email_booking:    profile.notif_email_booking    ?? true,
@@ -55,15 +79,22 @@ export default function SettingsScreen() {
     });
   }, [profile]);
 
-  const fields = getProfileFields(form.trade);
+  const fieldsRaw = getProfileFields(form.trade);
+  const fields = Array.isArray(fieldsRaw) ? fieldsRaw : [];
   const exFld  = key => val => setForm(p => ({ ...p, extra_fields: { ...p.extra_fields, [key]: val } }));
 
   async function save() {
     setSaving(true);
-    const { data, error } = await updateProfile(profile.clerk_id, {
-      ...form,
-      hourly_rate: parseFloat(form.hourly_rate) || 0,
-    });
+    const payload = { ...form, hourly_rate: parseFloat(form.hourly_rate) || 0 };
+    if (typeof payload.iban === "string") payload.iban = payload.iban.replace(/\s+/g, "").toUpperCase();
+    if (typeof payload.bic === "string")  payload.bic  = payload.bic.replace(/\s+/g, "").toUpperCase();
+    for (const k of BANK_KEYS) {
+      // valeur encore chiffrée côté serveur : on ne la renvoie pas
+      if (String(profile?.[k] ?? "").startsWith("enc:v1:")) { delete payload[k]; continue; }
+      // champ jamais renseigné et laissé vide : rien à écrire
+      if (payload[k] === "" && !profile?.[k]) delete payload[k];
+    }
+    const { data, error } = await updateProfile(profile.clerk_id, payload);
     setSaving(false);
     if (error) { Alert.alert(t("settings.alerts.saveFailed")); return; }
     setProfile(data);
@@ -72,6 +103,18 @@ export default function SettingsScreen() {
 
   const fld = k => v => setForm(p => ({...p, [k]: v}));
   const tog = k => v => setForm(p => ({...p, [k]: v}));
+
+  // Libellé traduit si la clé existe, sinon texte de secours selon la langue
+  const L = (key, fr, en) => { const v = t(key); return typeof v === "string" && v !== key ? v : (lang === "fr" ? fr : en); };
+
+  const TERM_LABELS = {
+    immediate: L("settings.termsImmediate", "Payable à réception", "Due on receipt"),
+    "7":  L("settings.terms7",  "7 jours",  "7 days"),
+    "14": L("settings.terms14", "14 jours", "14 days"),
+    "30": L("settings.terms30", "30 jours", "30 days"),
+  };
+  const TERMS = TERMS_KEYS.map((k) => TERM_LABELS[k]);
+  const termsKey = normalizeTerms(form.payment_terms);
 
   const tabs = [
     ["account",  t("settings.tabs.account")],
@@ -160,6 +203,9 @@ export default function SettingsScreen() {
         {tab === "payment" && (
           <Card>
             <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 16 }}>{t("settings.payment.bankDetails")}</Text>
+            <Field label={L("settings.payment.holder", "Titulaire du compte", "Account holder")}><Input value={form.bank_account_holder ?? ""} onChangeText={fld("bank_account_holder")} placeholder={L("settings.payment.holderPlaceholder", "Nom du titulaire", "Name on the account")}/></Field>
+            <Field label="IBAN"><Input value={form.iban ?? ""} onChangeText={fld("iban")} autoCapitalize="characters" autoCorrect={false} placeholder="FR76 1234 5678 9012 3456 7890 123"/></Field>
+            <Field label="BIC"><Input value={form.bic ?? ""} onChangeText={fld("bic")} autoCapitalize="characters" autoCorrect={false} placeholder="BNPAFRPP"/></Field>
             <Field label={t("settings.payment.bankName")}><Input value={form.bank_name ?? ""} onChangeText={fld("bank_name")} placeholder={t("settings.payment.bankNamePlaceholder")}/></Field>
             <View style={[SS.row, { gap: 12 }]}>
               <View style={{ flex: 1 }}><Field label={t("settings.payment.sortCode")}><Input value={form.sort_code ?? ""} onChangeText={fld("sort_code")} placeholder={t("settings.payment.sortCodePlaceholder")}/></Field></View>
@@ -167,7 +213,7 @@ export default function SettingsScreen() {
             </View>
             <Divider/>
             <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 12 }}>{t("settings.payment.invoiceDefaults")}</Text>
-            <Field label={t("settings.payment.paymentTerms")}><SelectPicker value={form.payment_terms ?? "14 days"} options={TERMS} onChange={fld("payment_terms")}/></Field>
+            <Field label={t("settings.payment.paymentTerms")}><SelectPicker value={TERM_LABELS[termsKey] ?? termsKey} options={TERMS} onChange={(label) => setForm(p => ({ ...p, payment_terms: TERMS_KEYS[TERMS.indexOf(label)] ?? p.payment_terms }))}/></Field>
             <Field label={t("settings.payment.invoiceNotes")}><Input value={form.invoice_notes ?? ""} onChangeText={fld("invoice_notes")} multiline numberOfLines={2} placeholder={t("settings.payment.invoiceNotesPlaceholder")}/></Field>
             <Btn onPress={save} disabled={saving} style={{ marginTop: 8 }}>{saving ? t("settings.account.saving") : t("settings.payment.save")}</Btn>
           </Card>
@@ -210,7 +256,7 @@ export default function SettingsScreen() {
             <Text style={{ fontSize:13, color:T.muted, marginBottom:16 }}>
               {t("settings.language.subtitle")}
             </Text>
-            {languages.map(l => (
+            {(Array.isArray(languages) ? languages : []).map(l => (
               <TouchableOpacity key={l.code} onPress={() => setLanguage(l.code)}
                 style={{
                   flexDirection:"row", alignItems:"center", justifyContent:"space-between",

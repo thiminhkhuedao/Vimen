@@ -33,8 +33,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="clients"     options={{ tabBarIcon: ({ focused }) => <Icon emoji="👥" label="Clients"  focused={focused}/> }}/>
       <Tabs.Screen name="invoices"    options={{ tabBarIcon: ({ focused }) => <Icon emoji="🧾" label="Invoices" focused={focused}/> }}/>
       <Tabs.Screen name="more"        options={{ tabBarIcon: ({ focused }) => <Icon emoji="☰"  label="More"     focused={focused}/> }}/>
-      <Tabs.Screen name="marketplace" options={{ href: null }}/>
-      <Tabs.Screen name="settings"    options={{ href: null }}/>
+      <Tabs.Screen name="marketplace" options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }}/>
+      <Tabs.Screen name="settings"    options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }}/>
     </Tabs>
   );
 }

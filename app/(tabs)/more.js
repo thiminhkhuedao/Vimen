@@ -52,6 +52,10 @@ export default function MoreScreen() {
   const { signOut } = useAuth();
   const { profile } = useProfile();
 
+  // navigate() change d'onglet proprement ; push() ouvrait une nouvelle copie
+  // de (tabs) qui redémarrait sur le dashboard.
+  const go = (route) => (router.navigate ? router.navigate(route) : router.push(route));
+
   const SECTIONS = getSections(t);
 
   return (
@@ -81,7 +85,7 @@ export default function MoreScreen() {
             </Text>
             <View style={{ backgroundColor:T.surface, borderRadius:T.r.lg, borderWidth:1, borderColor:T.border, overflow:"hidden" }}>
               {section.items.map((item, idx)=>(
-                <TouchableOpacity key={item.label} onPress={()=>router.push(item.route)}
+                <TouchableOpacity key={item.label} onPress={()=>go(item.route)}
                   activeOpacity={0.7}
                   style={{ flexDirection:"row", alignItems:"center", padding:16, borderBottomWidth:idx<section.items.length-1?1:0, borderBottomColor:T.border }}>
                   <View style={{ width:40, height:40, borderRadius:T.r.md, backgroundColor:T.surface2, alignItems:"center", justifyContent:"center", marginRight:14 }}>

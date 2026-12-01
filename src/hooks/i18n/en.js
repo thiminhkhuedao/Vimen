@@ -92,8 +92,15 @@ export default {
       missingRequirements: "Almost there — still missing: {{fields}}.",
       someFields: "some required fields",
       unexpectedStatus: "Unexpected status: {{status}}",
-      invalidCode: "Invalid code"
-    }
+      invalidCode: "Invalid code",
+      googleFailed: "Google sign-in failed. Please try again."
+    },
+    continueGoogle: "Continue with Google",
+    orDivider: "OR",
+    googleTermsPrefix: "By continuing with Google, you accept the",
+    chooseUsernameTitle: "Choose a username",
+    chooseUsernameSub: "One last step to finish creating your account.",
+    continueBtn: "Continue"
   },
   nav: {
     dashboard: "Dashboard",

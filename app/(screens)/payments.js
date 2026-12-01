@@ -1,10 +1,6 @@
 // app/(screens)/payments.js
 //
-// Parité avec PaymentsPage.jsx (web) : détection réelle de la connexion
-// Stripe (au lieu de toujours afficher "connecté"), bouton "Connecter
-// Stripe" quand ce n'est pas le cas, gestion d'erreur structurée avec
-// retry, bouton de synchronisation, formulaire de coordonnées bancaires
-// (IBAN/BIC) comme alternative à Stripe, copie d'ID de transaction.
+// Parité avec PaymentsPage.jsx (web) 
 
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Linking, TextInput, Alert } from "react-native";
@@ -56,7 +52,8 @@ function StructuredError({ what, why, action, onRetry }) {
 }
 
 export default function PaymentsScreen() {
-  const { t }        = useTranslation();
+  const { t, lang } = useTranslation();
+  const L = (fr, en) => (lang === "fr" ? fr : en);
   const insets       = useSafeAreaInsets();
   const { profile, refresh } = useProfile();
   const [transactions, setTransactions] = useState([]);
@@ -250,22 +247,6 @@ export default function PaymentsScreen() {
               }
             </Card>
 
-            <Card style={{ marginTop:0 }}>
-              <Text style={{ fontSize:15, fontWeight:"700", marginBottom:14 }}>{t("payments.feeExample.title")}</Text>
-              {(() => {
-                const gross=550, sf=Math.round((550*0.014+0.20)*100)/100, net=Math.round((550-sf)*100)/100;
-                return (
-                  <>
-                    <FeeRow label={t("payments.feeExample.invoiceAmount")}        value={fmt(gross)}/>
-                    <FeeRow label={t("payments.feeExample.stripeFee")} value={`−${fmt(sf)}`} muted/>
-                    <View style={[SS.spaceBetween, { paddingTop:10 }]}>
-                      <Text style={{ fontSize:15, fontWeight:"800" }}>{t("payments.feeExample.youReceive")}</Text>
-                      <Text style={{ fontSize:18, fontWeight:"900", color:T.green }}>{fmt(net)}</Text>
-                    </View>
-                  </>
-                );
-              })()}
-            </Card>
           </>
         )}
 
@@ -371,7 +352,7 @@ export default function PaymentsScreen() {
                 </View>
               ) : (
                 <View>
-                  <Text style={{ fontSize:13, color:T.muted, marginBottom:16, lineHeight:20 }}>{t("payments.connect.notConnectedBody")}</Text>
+                  <Text style={{ fontSize:13, color:T.muted, marginBottom:16, lineHeight:20 }}>{L("Le paiement par carte arrive bientôt. En attendant, renseigne ton IBAN plus bas : tes clients pourront te payer par virement.", "Card payments are coming soon. In the meantime, add your IBAN below so your clients can pay you by bank transfer.")}</Text>
                   <Btn onPress={showComingSoon}>
                     {t("payments.comingSoonBtn") || "Bientôt disponible"}
                   </Btn>
@@ -417,21 +398,9 @@ export default function PaymentsScreen() {
             </Card>
 
             <Card style={{ backgroundColor:T.surface2, borderWidth:0 }}>
-              <Text style={{ fontSize:15, fontWeight:"700", marginBottom:4 }}>{t("payments.connect.feeStructureTitle")}</Text>
-              <Text style={{ fontSize:12, color:T.muted, marginBottom:12 }}>
-                {t("payments.connect.noCommissionNote") || "Vimen doesn't charge any commission for now — you only pay Stripe's standard processing fee."}
+              <Text style={{ fontSize:12, color:T.muted }}>
+                {L("Vimen ne prélève aucune commission sur tes paiements, ni maintenant ni quand le paiement par carte sera disponible.", "Vimen takes no commission on your payments, now or once card payments are available.")}
               </Text>
-              {[
-                [t("payments.connect.feeRows.stripeProcessing"), "1.4% + 20p", t("payments.connect.feeRows.stripeProcessingNote")],
-              ].map(([label,feeVal,note])=>(
-                <View key={label} style={[SS.spaceBetween, { paddingVertical:10, borderBottomWidth:1, borderBottomColor:T.border }]}>
-                  <View>
-                    <Text style={{ fontSize:14, fontWeight:"500" }}>{label}</Text>
-                    <Text style={{ fontSize:12, color:T.muted }}>{note}</Text>
-                  </View>
-                  <Text style={{ fontSize:15, fontWeight:"700" }}>{feeVal}</Text>
-                </View>
-              ))}
             </Card>
           </>
         )}

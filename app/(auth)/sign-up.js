@@ -9,6 +9,7 @@ import { useSignUp } from "@clerk/clerk-expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T } from "../../src/styles/tokens";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
+import GoogleAuthSection from "../../src/components/GoogleAuthSection";
 import { checkRateLimit } from "../../src/lib/security";
 import Turnstile from "../../src/components/Turnstile";
 
@@ -202,6 +203,7 @@ export default function SignUpScreen() {
           </Text>
         </TouchableOpacity>
 
+        <GoogleAuthSection />
         <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 24 }}>
           <Text style={{ fontSize: 14, color: T.muted }}>{t("auth.alreadyAccount")} </Text>
           <TouchableOpacity onPress={() => router.push("/(auth)/sign-in")}>
