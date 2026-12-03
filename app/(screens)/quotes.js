@@ -5,6 +5,9 @@ import { useTranslation } from "../../src/hooks/i18n/index.js";
 import { useProfile } from "../../src/hooks/useProfile";
 import { getQuotes, getClients, createQuote, updateQuote, deleteQuote, createJob } from "../../src/lib/db";
 import { sendQuoteEmail } from "../../src/lib/notifications";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system";
 import { Card, Btn, Badge, EmptyState, Spinner, Sheet, Field, Input, SelectPicker } from "../../src/components/UI";
 import { T, SS, fmt, fmtDate, today } from "../../src/styles/tokens";
 
@@ -24,8 +27,127 @@ function calcTotals(lines, vatRate = 0) {
 
 const EMPTY_LINE = () => ({ id: Math.random().toString(36).slice(2), description: "", type: "labour", quantity: "1", unit_price: "" });
 
+// ── PDF ────────────────────────────────────────────────
+const pdfEsc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const PDF_STATUS = {
+  draft:     ["BROUILLON", "DRAFT", "#6b6460"],
+  sent:      ["ENVOYÉ", "SENT", "#1d4ed8"],
+  viewed:    ["VU PAR LE CLIENT", "VIEWED", "#b45309"],
+  accepted:  ["ACCEPTÉ", "ACCEPTED", "#15803d"],
+  declined:  ["REFUSÉ", "DECLINED", "#b91c1c"],
+  converted: ["CONVERTI EN INTERVENTION", "CONVERTED TO JOB", "#15803d"],
+};
+
+function buildQuoteHtml(q, profile, lang) {
+  const fr = lang === "fr";
+  const L = (a, b) => (fr ? a : b);
+  const p = profile ?? {};
+  const cl = q.client ?? {};
+  const lines = Array.isArray(q.line_items) ? q.line_items : [];
+  const vatRate = Number(q.vat_rate) || 0;
+  const [stFr, stEn, stColor] = PDF_STATUS[q.status] ?? PDF_STATUS.draft;
+
+  const rows = lines.map((l) => {
+    const qty = Number(l.quantity) || 0;
+    const price = Number(l.unit_price) || 0;
+    const total = l.total != null ? Number(l.total) : qty * price;
+    return `<tr><td>${pdfEsc(l.description || "—")}</td><td class="c">${pdfEsc(qty)}</td><td class="r">${pdfEsc(fmt(price))}</td><td class="r"><b>${pdfEsc(fmt(total))}</b></td></tr>`;
+  }).join("");
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<style>
+  @page { margin: 36px; }
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color:#131211; font-size:13px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .brand { font-size:22px; font-weight:800; color:#E8500A; }
+  .muted { color:#6b6460; }
+  h1 { font-size:20px; margin:0 0 4px; text-align:right; }
+  .right { text-align:right; }
+  .r { text-align:right; } .c { text-align:center; }
+  .status { display:inline-block; margin-top:6px; padding:3px 10px; border-radius:6px; font-weight:700; font-size:11px; color:${stColor}; border:1px solid ${stColor}; }
+  .box { background:#f7f6f3; border-radius:8px; padding:12px 14px; margin-top:26px; }
+  .label { font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#6b6460; margin-bottom:4px; }
+  .title { font-size:16px; font-weight:800; margin-top:26px; }
+  table.items { width:100%; border-collapse:collapse; margin-top:14px; }
+  table.items th { text-align:left; font-size:10px; letter-spacing:.5px; text-transform:uppercase; color:#6b6460; border-bottom:1px solid #d8d4cc; padding:8px 4px; }
+  table.items th.r { text-align:right; } table.items th.c { text-align:center; }
+  table.items td { padding:10px 4px; border-bottom:1px solid #eee; vertical-align:top; }
+  .totals { margin-top:14px; margin-left:auto; width:55%; }
+  .totals div { display:flex; justify-content:space-between; padding:3px 0; }
+  .grand { border-top:2px solid #131211; margin-top:6px; padding-top:8px !important; font-size:17px; font-weight:800; }
+  .grand span:last-child { color:#E8500A; }
+  .sign { margin-top:26px; padding:12px 14px; border-radius:8px; background:#ecfdf3; color:#15803d; font-weight:700; }
+  .foot { margin-top:24px; font-size:11px; color:#6b6460; white-space:pre-wrap; }
+</style></head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand">${pdfEsc(p.name || "Vimen")}</div>
+      <div class="muted">${pdfEsc([p.trade, p.email, p.phone].filter(Boolean).join(" · "))}</div>
+    </div>
+    <div class="right">
+      <h1>${L("DEVIS", "QUOTE")} ${pdfEsc(q.quote_number)}</h1>
+      <div class="muted">${L("Émis le", "Issued")} ${pdfEsc(fmtDate(q.created_at))}</div>
+      ${q.valid_until ? `<div class="muted">${L("Valable jusqu'au", "Valid until")} ${pdfEsc(fmtDate(q.valid_until))}</div>` : ""}
+      <div class="status">${fr ? stFr : stEn}</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="label">${L("Préparé pour", "Prepared for")}</div>
+    <div style="font-size:15px;font-weight:700">${pdfEsc(cl.name || "—")}</div>
+    ${cl.email ? `<div class="muted">${pdfEsc(cl.email)}</div>` : ""}
+    ${cl.address ? `<div class="muted">${pdfEsc(cl.address)}</div>` : ""}
+  </div>
+
+  ${q.title ? `<div class="title">${pdfEsc(q.title)}</div>` : ""}
+
+  <table class="items">
+    <tr><th>${L("Description", "Description")}</th><th class="c">${L("Qté", "Qty")}</th><th class="r">${L("Prix unitaire", "Unit price")}</th><th class="r">${L("Total", "Total")}</th></tr>
+    ${rows}
+  </table>
+
+  <div class="totals">
+    <div><span class="muted">${L("Sous-total", "Subtotal")}</span><span>${pdfEsc(fmt(q.subtotal))}</span></div>
+    ${vatRate > 0 || Number(q.vat_amount) > 0 ? `<div><span class="muted">${L("TVA", "VAT")} (${pdfEsc(vatRate)}%)</span><span>${pdfEsc(fmt(q.vat_amount))}</span></div>` : ""}
+    <div class="grand"><span>${L("Total", "Total")}</span><span>${pdfEsc(fmt(q.total))}</span></div>
+  </div>
+
+  ${q.signed_at ? `<div class="sign">${L("Accepté et signé par", "Accepted and signed by")} ${pdfEsc(q.signed_by || "—")} ${L("le", "on")} ${pdfEsc(fmtDate(q.signed_at))}</div>` : ""}
+
+  ${q.notes ? `<div class="foot">${pdfEsc(q.notes)}</div>` : ""}
+</body></html>`;
+}
+
+// Copie le PDF généré (nom aléatoire) vers un fichier nommé, ex. « QUO-003.pdf ».
+// expo-file-system a deux API selon la version d'Expo : on essaie l'ancienne
+// (copyAsync), puis la nouvelle (File / Paths). Si ni l'une ni l'autre ne marche,
+// on garde le fichier d'origine : le partage fonctionne, juste avec un nom aléatoire.
+async function copyToNamedFile(uri, name) {
+  try {
+    if (FileSystem.cacheDirectory && FileSystem.copyAsync) {
+      const to = FileSystem.cacheDirectory + name;
+      await FileSystem.copyAsync({ from: uri, to });
+      return to;
+    }
+  } catch (_) { /* API retirée ou dépréciée : on passe à la nouvelle */ }
+  try {
+    if (FileSystem.File && FileSystem.Paths) {
+      const dest = new FileSystem.File(FileSystem.Paths.cache, name);
+      if (dest.exists) dest.delete();
+      new FileSystem.File(uri).copy(dest);
+      return dest.uri;
+    }
+  } catch (_) { /* on garde le nom d'origine */ }
+  return uri;
+}
+
 export default function QuotesScreen() {
-  const { t: tr }      = useTranslation();
+  const { t: tr, lang } = useTranslation();
+  const L = (fr, en) => (lang === "fr" ? fr : en);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const { profile }   = useProfile();
   const [quotes,  setQuotes]  = useState([]);
   const [clients, setClients] = useState([]);
@@ -94,6 +216,28 @@ export default function QuotesScreen() {
         setQuotes(prev=>prev.filter(q=>q.id!==id));
       }}
     ]);
+  }
+
+  // Crée le PDF du devis puis ouvre le menu de partage (enregistrer, envoyer, imprimer...)
+  async function handleDownloadPdf(quote) {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const client = { ...(getClient(quote.client_id ?? quote.client?.id) ?? {}), ...(quote.client ?? {}) };
+      const { uri } = await Print.printToFileAsync({ html: buildQuoteHtml({ ...quote, client }, profile, lang) });
+      const safeName = String(quote.quote_number || "devis").replace(/[^A-Za-z0-9._-]/g, "_");
+      const fileUri = await copyToNamedFile(uri, `${safeName}.pdf`);
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert(L("PDF créé", "PDF created"), fileUri);
+        return;
+      }
+      await Sharing.shareAsync(fileUri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: quote.quote_number });
+    } catch (err) {
+      console.error("[QuotesScreen] PDF error:", err);
+      Alert.alert(L("Impossible de créer le PDF.", "Could not create the PDF."));
+    } finally {
+      setPdfBusy(false);
+    }
   }
 
   async function handleSendEmail(quote) {
@@ -198,6 +342,7 @@ export default function QuotesScreen() {
                   <View style={[SS.row, { marginTop:10, gap:8, flexWrap:"wrap" }]}>
                     {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="success" onPress={()=>{setSignSheet(q);setSignName("");}}>✍️ {tr("quotes.screen.signBtn")}</Btn>}
                     {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="ghost" onPress={()=>handleSendEmail(q)}>📧 {tr("quotes.emailShort") || "Email"}</Btn>}
+                    <Btn size="sm" variant="ghost" disabled={pdfBusy} onPress={()=>handleDownloadPdf(q)}>📄 PDF</Btn>
                     {q.status==="accepted" && !q.job_id && <Btn size="sm" onPress={()=>convertToJob(q)}>{tr("quotes.preview.convertToJob")}</Btn>}
                     <Btn size="sm" variant="danger" onPress={()=>handleDelete(q.id)}>{tr("quotes.screen.deleteBtn")}</Btn>
                   </View>
