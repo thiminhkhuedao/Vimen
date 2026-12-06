@@ -1,9 +1,11 @@
 // app/(screens)/privacy-policy.js
 //
-// Texte IDENTIQUE à src/pages/PrivacyPolicyPage.jsx (site)
+// Texte IDENTIQUE à src/pages/PrivacyPolicyPage.jsx (site) : il est extrait de la même source, et les informations légales
+// (éditeur, adresse, e-mail, date...) viennent de src/lib/legal.js. Quand tu modifies legal.js, fais la
+// même modification dans la copie du projet web (les deux fichiers doivent rester identiques).
 
 import { ScrollView, View, Text, TouchableOpacity } from "react-native";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 import { T } from "../../src/styles/tokens";
@@ -13,9 +15,9 @@ const CONTENT = {
   fr: {
     title: "Politique de confidentialité",
     updated: `Dernière mise à jour : ${L.fr.updated}`,
-    intro: `Cette politique s'applique à l'application web Vimen et à l'application mobile Vimen (iOS/Android), ci-après « le Service ». Elle décrit quelles données nous collectons, pourquoi, avec qui elles sont partagées, et quels droits tu as sur elles.
+    intro: `Cette politique s'applique à l'application web Vimen et à l'application mobile Vimen (iOS/Android), ci-après « le Service ». Elle décrit quelles données nous collectons, pourquoi, avec qui elles sont partagées, et quels droits vous avez sur elles.
 
-Le responsable de traitement est ${L.fr.editorFull}. Pour toute question, contacte-nous à ${L.fr.privacyEmail}.`,
+Le responsable de traitement est ${L.fr.editorFull}. Pour toute question, contactez-nous à ${L.fr.privacyEmail}.`,
     sections: [
       {
         h: "1. À qui s'applique cette politique",
@@ -27,7 +29,7 @@ Le responsable de traitement est ${L.fr.editorFull}. Pour toute question, contac
 
 Profil professionnel : nom, métier, bio, tarif horaire, email et téléphone pro, photo, coordonnées bancaires (IBAN, BIC, titulaire, banque) pour les versements, identifiants Stripe, préférences de notification, devise, lien de réservation, jeton de notification push.
 
-Données de tes clients : nom, email, téléphone, adresse, notes que tu saisis toi-même — tu es responsable de traitement pour ces données.
+Données de vos clients : nom, email, téléphone, adresse, notes que vous saisissez vous-même — vous êtes responsable de traitement pour ces données.
 
 Réservations et devis publics : nom, email, téléphone, date/créneau, signature électronique du Client final.
 
@@ -37,7 +39,7 @@ Données techniques : adresse IP (limitation de requêtes), navigation standard.
       },
       {
         h: "3. Pourquoi nous traitons ces données",
-        b: `Exécution du contrat (gérer ton compte, traiter les paiements, permettre les réservations), intérêt légitime (sécurité, prévention des abus, réponse à tes messages), consentement (notifications push), obligation légale (comptabilité).`,
+        b: `Exécution du contrat (gérer votre compte, traiter les paiements, permettre les réservations), intérêt légitime (sécurité, prévention des abus, réponse à vos messages), consentement (notifications push), obligation légale (comptabilité).`,
       },
       {
         h: "4. Avec qui nous partageons ces données",
@@ -54,8 +56,8 @@ Certains de ces prestataires sont basés aux États-Unis ; ces transferts sont e
         b: `Chiffrement en transit (HTTPS), contrôle d'accès strict en base (chaque Pro n'accède qu'à ses propres données), limitation du nombre de requêtes, mots de passe jamais stockés par nos soins.`,
       },
       {
-        h: "7. Tes droits",
-        b: `Accès, rectification, effacement, portabilité, opposition, retrait du consentement. Tu peux utiliser les boutons « Exporter mes données » et « Supprimer mon compte » dans Paramètres → Confidentialité & Sécurité, ou contacter ${L.fr.privacyEmail}. Tu peux aussi saisir la CNIL (www.cnil.fr).`,
+        h: "7. Vos droits",
+        b: `Accès, rectification, effacement, portabilité, opposition, retrait du consentement. Vous pouvez utiliser les boutons « Exporter mes données » et « Supprimer mon compte » dans Paramètres → Confidentialité & Sécurité, ou contacter ${L.fr.privacyEmail}. Vous pouvez aussi saisir la CNIL (www.cnil.fr).`,
       },
       {
         h: "8. Cookies",
@@ -63,7 +65,7 @@ Certains de ces prestataires sont basés aux États-Unis ; ces transferts sont e
       },
       {
         h: "9. Application mobile",
-        b: `L'app demande l'autorisation d'envoyer des notifications push. Elle peut aussi demander l'accès à l'appareil photo et à ta photothèque, uniquement si tu choisis d'ajouter une photo (par exemple ta photo de profil ou l'image d'un service). Tu peux refuser ou modifier ces autorisations à tout moment dans les réglages de ton appareil ; les fonctions concernées restent facultatives.`,
+        b: `L'app demande l'autorisation d'envoyer des notifications push. Elle peut aussi demander l'accès à l'appareil photo et à votre photothèque, uniquement si vous choisissez d'ajouter une photo (par exemple votre photo de profil ou l'image d'un service). Vous pouvez refuser ou modifier ces autorisations à tout moment dans les réglages de votre appareil ; les fonctions concernées restent facultatives.`,
       },
       {
         h: "10. Mineurs",
@@ -71,7 +73,7 @@ Certains de ces prestataires sont basés aux États-Unis ; ces transferts sont e
       },
       {
         h: "11. Modifications",
-        b: `Nous pouvons mettre à jour cette politique. En cas de changement substantiel, nous t'en informerons avant son entrée en vigueur.`,
+        b: `Nous pouvons mettre à jour cette politique. En cas de changement substantiel, nous vous en informerons avant son entrée en vigueur.`,
       },
       {
         h: "12. Contact",
@@ -158,6 +160,8 @@ export default function PrivacyPolicyScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: T.bg }}>
+      {/* L'écran dessine son propre en-tête : on masque celui de la navigation, qui affichait le nom du fichier (ex. « terms-of-service »). */}
+      <Stack.Screen options={{ headerShown: false }} />
       <View style={{ paddingTop: insets.top + 8, paddingBottom: 12, paddingHorizontal: 20, backgroundColor: T.surface, borderBottomWidth: 1, borderBottomColor: T.border, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={{ fontSize: 22, color: T.text }}>←</Text>

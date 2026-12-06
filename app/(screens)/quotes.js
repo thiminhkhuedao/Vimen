@@ -6,8 +6,7 @@ import { useProfile } from "../../src/hooks/useProfile";
 import { getQuotes, getClients, createQuote, updateQuote, deleteQuote, createJob } from "../../src/lib/db";
 import { sendQuoteEmail } from "../../src/lib/notifications";
 import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
-import * as FileSystem from "expo-file-system";
+import { sharePdf } from "../../src/lib/pdfShare";
 import { Card, Btn, Badge, EmptyState, Spinner, Sheet, Field, Input, SelectPicker } from "../../src/components/UI";
 import { T, SS, fmt, fmtDate, today } from "../../src/styles/tokens";
 
@@ -121,29 +120,6 @@ function buildQuoteHtml(q, profile, lang) {
 </body></html>`;
 }
 
-// Copie le PDF généré (nom aléatoire) vers un fichier nommé, ex. « QUO-003.pdf ».
-// expo-file-system a deux API selon la version d'Expo : on essaie l'ancienne
-// (copyAsync), puis la nouvelle (File / Paths). Si ni l'une ni l'autre ne marche,
-// on garde le fichier d'origine : le partage fonctionne, juste avec un nom aléatoire.
-async function copyToNamedFile(uri, name) {
-  try {
-    if (FileSystem.cacheDirectory && FileSystem.copyAsync) {
-      const to = FileSystem.cacheDirectory + name;
-      await FileSystem.copyAsync({ from: uri, to });
-      return to;
-    }
-  } catch (_) { /* API retirée ou dépréciée : on passe à la nouvelle */ }
-  try {
-    if (FileSystem.File && FileSystem.Paths) {
-      const dest = new FileSystem.File(FileSystem.Paths.cache, name);
-      if (dest.exists) dest.delete();
-      new FileSystem.File(uri).copy(dest);
-      return dest.uri;
-    }
-  } catch (_) { /* on garde le nom d'origine */ }
-  return uri;
-}
-
 export default function QuotesScreen() {
   const { t: tr, lang } = useTranslation();
   const L = (fr, en) => (lang === "fr" ? fr : en);
@@ -226,12 +202,7 @@ export default function QuotesScreen() {
       const client = { ...(getClient(quote.client_id ?? quote.client?.id) ?? {}), ...(quote.client ?? {}) };
       const { uri } = await Print.printToFileAsync({ html: buildQuoteHtml({ ...quote, client }, profile, lang) });
       const safeName = String(quote.quote_number || "devis").replace(/[^A-Za-z0-9._-]/g, "_");
-      const fileUri = await copyToNamedFile(uri, `${safeName}.pdf`);
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(L("PDF créé", "PDF created"), fileUri);
-        return;
-      }
-      await Sharing.shareAsync(fileUri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: quote.quote_number });
+      await sharePdf(uri, `${safeName}.pdf`, quote.quote_number);
     } catch (err) {
       console.error("[QuotesScreen] PDF error:", err);
       Alert.alert(L("Impossible de créer le PDF.", "Could not create the PDF."));

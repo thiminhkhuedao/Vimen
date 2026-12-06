@@ -1,9 +1,11 @@
 // app/(screens)/mentions-legales.js
 //
-// Texte IDENTIQUE à src/pages/MentionsLegalesPage.jsx (site) 
+// Texte IDENTIQUE à src/pages/MentionsLegalesPage.jsx (site) : il est extrait de la même source, et les informations légales
+// (éditeur, adresse, e-mail, date...) viennent de src/lib/legal.js. Quand tu modifies legal.js, fais la
+// même modification dans la copie du projet web (les deux fichiers doivent rester identiques).
 
 import { ScrollView, View, Text, TouchableOpacity } from "react-native";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 import { T } from "../../src/styles/tokens";
@@ -34,7 +36,7 @@ Hébergement de la base de données : Supabase Inc. — 970 Toa Payoh North #07-
       },
       {
         h: "4. Contact",
-        b: `Pour toute question relative au site ou à tes données personnelles : ${L.fr.email}`,
+        b: `Pour toute question relative au site ou à vos données personnelles : ${L.fr.email}`,
       },
       {
         h: "5. Propriété intellectuelle",
@@ -42,7 +44,7 @@ Hébergement de la base de données : Supabase Inc. — 970 Toa Payoh North #07-
       },
       {
         h: "6. Données personnelles",
-        b: `Le traitement de tes données personnelles est décrit en détail dans notre Politique de confidentialité.`,
+        b: `Le traitement de vos données personnelles est décrit en détail dans notre Politique de confidentialité.`,
       },
       {
         h: "7. Cookies",
@@ -108,6 +110,8 @@ export default function LegalNoticeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: T.bg }}>
+      {/* L'écran dessine son propre en-tête : on masque celui de la navigation, qui affichait le nom du fichier (ex. « terms-of-service »). */}
+      <Stack.Screen options={{ headerShown: false }} />
       <View style={{ paddingTop: insets.top + 8, paddingBottom: 12, paddingHorizontal: 20, backgroundColor: T.surface, borderBottomWidth: 1, borderBottomColor: T.border, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={{ fontSize: 22, color: T.text }}>←</Text>

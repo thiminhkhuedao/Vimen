@@ -5,7 +5,7 @@ export const LEGAL = {
   publisherName: "Thi Mai Anh DAO", 
   legalFormFr: "personne physique, éditeur non professionnel",
   legalFormEn: "individual, non-professional publisher",
-  address: "43 Rue Pierre Renaudel",
+  address: "43 Rue Pierre Renaudel, 76100 Rouen",
   courtCity: "Rouen",   
   email: "contact@vimen.app",
   privacyEmail: "contact@vimen.app",      

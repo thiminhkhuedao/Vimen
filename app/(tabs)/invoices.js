@@ -11,8 +11,7 @@ import { getInvoices, getClients, getJobs, createInvoice, markInvoicePaid, delet
 import { createPaymentLink } from "../../src/lib/stripe";
 import * as Clipboard from "expo-clipboard";
 import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
-import * as FileSystem from "expo-file-system";
+import { sharePdf } from "../../src/lib/pdfShare";
 import { sendInvoiceEmail } from "../../src/lib/notifications";
 import { withTimeout } from "../../src/lib/withTimeout";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
@@ -125,28 +124,11 @@ function buildInvoiceHtml(inv, profile, lang) {
 </body></html>`;
 }
 
-// Copie le PDF généré (nom aléatoire) vers un fichier nommé, ex. « INV-007.pdf ».
-// expo-file-system a deux API selon la version d'Expo : on essaie l'ancienne
-// (copyAsync), puis la nouvelle (File / Paths). Si ni l'une ni l'autre ne marche,
-// on garde le fichier d'origine : le partage fonctionne, juste avec un nom aléatoire.
-async function copyToNamedFile(uri, name) {
-  try {
-    if (FileSystem.cacheDirectory && FileSystem.copyAsync) {
-      const to = FileSystem.cacheDirectory + name;
-      await FileSystem.copyAsync({ from: uri, to });
-      return to;
-    }
-  } catch (_) { /* API retirée ou dépréciée : on passe à la nouvelle */ }
-  try {
-    if (FileSystem.File && FileSystem.Paths) {
-      const dest = new FileSystem.File(FileSystem.Paths.cache, name);
-      if (dest.exists) dest.delete();
-      new FileSystem.File(uri).copy(dest);
-      return dest.uri;
-    }
-  } catch (_) { /* on garde le nom d'origine */ }
-  return uri;
-}
+// Boutons du détail d'une facture : deux par ligne (assez larges pour que les libellés ne soient
+// pas coupés), les plus longs sur toute la largeur. Avec « flex: 1 » les six boutons restaient
+// sur une seule ligne et chacun se retrouvait avec un sixième de la largeur.
+const BTN_HALF = { flexGrow: 1, flexBasis: "47%" };
+const BTN_FULL = { flexGrow: 1, flexBasis: "100%" };
 
 export default function InvoicesScreen() {
   const insets        = useSafeAreaInsets();
@@ -285,12 +267,7 @@ export default function InvoicesScreen() {
       const { uri } = await Print.printToFileAsync({ html: buildInvoiceHtml(inv, profile, lang) });
       // Fichier nommé d'après la facture (INV-007.pdf) au lieu d'un nom aléatoire
       const safeName = String(inv.invoice_number || "facture").replace(/[^A-Za-z0-9._-]/g, "_");
-      const fileUri = await copyToNamedFile(uri, `${safeName}.pdf`);
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(L("PDF créé", "PDF created"), fileUri);
-        return;
-      }
-      await Sharing.shareAsync(fileUri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: inv.invoice_number });
+      await sharePdf(uri, `${safeName}.pdf`, inv.invoice_number);
     } catch (err) {
       console.error("[InvoicesScreen] PDF error:", err);
       Alert.alert(L("Impossible de créer le PDF.", "Could not create the PDF."));
@@ -430,24 +407,24 @@ export default function InvoicesScreen() {
             <View style={[SS.row, { marginTop: 20, gap: 8, flexWrap: "wrap" }]}>
               {detailInv.status === "unpaid" && (
                 <>
-                  <Btn size="sm" variant="success" onPress={() => handleMarkPaid(detailInv.id)} style={{ flex: 1 }}>✓ {t("invoices.markPaidShort")}</Btn>
-                  <Btn size="sm" onPress={() => handleSendEmail(detailInv)} style={{ flex: 1 }}>📧 {t("invoices.emailShort")}</Btn>
+                  <Btn size="sm" variant="success" onPress={() => handleMarkPaid(detailInv.id)} style={BTN_HALF}>✓ {t("invoices.markPaidShort")}</Btn>
+                  <Btn size="sm" onPress={() => handleSendEmail(detailInv)} style={BTN_HALF}>📧 {t("invoices.emailShort")}</Btn>
                 </>
               )}
               {detailInv.stripe_payment_link_url ? (
-                <Btn size="sm" variant="ghost" onPress={() => Linking.openURL(detailInv.stripe_payment_link_url)} style={{ flex: 1 }}>💳 {t("invoices.paymentLinkShort")}</Btn>
+                <Btn size="sm" variant="ghost" onPress={() => Linking.openURL(detailInv.stripe_payment_link_url)} style={BTN_HALF}>💳 {t("invoices.paymentLinkShort")}</Btn>
               ) : detailInv.status === "unpaid" && (
-                <Btn size="sm" variant="ghost" onPress={showComingSoon} style={{ flex: 1 }}>
+                <Btn size="sm" variant="ghost" onPress={showComingSoon} style={BTN_HALF}>
                   💳 {t("payments.comingSoonBtn") || "Bientôt disponible"}
                 </Btn>
               )}
-              <Btn size="sm" variant="ghost" onPress={() => handleDownloadPdf(detailInv)} disabled={pdfBusy} style={{ flex: 1 }}>
+              <Btn size="sm" variant="ghost" onPress={() => handleDownloadPdf(detailInv)} disabled={pdfBusy} style={BTN_HALF}>
                 📄 {pdfBusy ? L("Création…", "Creating…") : L("Télécharger le PDF", "Download PDF")}
               </Btn>
-              <Btn size="sm" variant="ghost" onPress={() => handleCopyBankDetails(detailInv)} style={{ flex: 1 }}>
+              <Btn size="sm" variant="ghost" onPress={() => handleCopyBankDetails(detailInv)} style={BTN_FULL}>
                 🏦 {t("invoices.copyBankDetails") || "Copy bank details"}
               </Btn>
-              <Btn size="sm" variant="danger" onPress={() => handleDelete(detailInv)} disabled={busy} style={{ flex: 1 }}>
+              <Btn size="sm" variant="danger" onPress={() => handleDelete(detailInv)} disabled={busy} style={BTN_FULL}>
                 🗑 {t("invoices.delete") || "Delete"}
               </Btn>
             </View>
