@@ -84,7 +84,7 @@ export default function BookingScreen() {
   const pending  = bookings.filter(b=>b.status==="pending");
   const accepted = bookings.filter(b=>b.status==="accepted");
   const declined = bookings.filter(b=>b.status==="declined");
-  const bookingUrl = `https://vimen.app/b/${profile?.booking_slug||t("booking.slugPlaceholder")}`;
+  const bookingUrl = `https://Vimen.app/b/${profile?.booking_slug||t("booking.slugPlaceholder")}`;
 
   async function respond(id, status) {
     const { data, error } = await updateBookingStatus(id, status);
@@ -234,7 +234,7 @@ export default function BookingScreen() {
       <View style={{ backgroundColor:T.surface, paddingTop:insets.top+8, paddingBottom:14, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
         <View style={[SS.spaceBetween, { marginBottom:14 }]}>
           <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("booking.title")}</Text>
-          <Btn size="sm" onPress={shareLink}>📤 {t("booking.sharePage")}</Btn>
+          <Btn size="sm" onPress={shareLink}>{t("booking.sharePage")}</Btn>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={[SS.row, { backgroundColor:T.surface2, borderRadius:T.r.md, padding:3 }]}>
@@ -257,13 +257,13 @@ export default function BookingScreen() {
             <TouchableOpacity onPress={openPreview}
               style={{ backgroundColor:T.black, borderRadius:T.r.lg, padding:16, marginBottom:14, flexDirection:"row", alignItems:"center", justifyContent:"space-between" }}>
               <View style={{ flex:1 }}>
-                <Text style={{ fontWeight:"700", color:"#fff", marginBottom:2 }}>{t("booking.pageLive")} ✨</Text>
+                <Text style={{ fontWeight:"700", color:"#fff", marginBottom:2 }}>{t("booking.pageLive")}</Text>
                 <Text style={{ fontSize:12, color:"rgba(255,255,255,0.45)" }} numberOfLines={1}>{bookingUrl}</Text>
               </View>
               <Btn variant="white" size="sm" onPress={shareLink}>{t("booking.share")}</Btn>
             </TouchableOpacity>
 
-            {bookings.length===0 && <EmptyState icon="📅" message={t("booking.emptyState")}/>}
+            {bookings.length===0 && <EmptyState message={t("booking.emptyState")}/>}
 
             {pending.length>0 && (
               <>
@@ -312,10 +312,10 @@ export default function BookingScreen() {
             </View>
 
             <Btn onPress={openPreview} disabled={opening} style={{ justifyContent:"center" }}>
-              {opening ? t("booking.preview.opening") : `👁 ${t("booking.preview.viewLive")}`}
+              {opening ? t("booking.preview.opening") : t("booking.preview.viewLive")}
             </Btn>
             <Btn variant="ghost" onPress={shareLink} style={{ marginTop:10, justifyContent:"center" }}>
-              📤 {t("booking.preview.shareLink")}
+              {t("booking.preview.shareLink")}
             </Btn>
           </Card>
         )}
@@ -331,7 +331,7 @@ export default function BookingScreen() {
             {optionsLoading ? (
               <Spinner/>
             ) : options.length===0 ? (
-              <EmptyState icon="🖼️" message={t("booking.options.emptyMessage")}
+              <EmptyState message={t("booking.options.emptyMessage")}
                 action={<Btn size="sm" onPress={openAddOption}>{t("booking.options.emptyAction")}</Btn>}/>
             ) : (
               options.map(opt => (
@@ -341,7 +341,6 @@ export default function BookingScreen() {
                       <Image source={{ uri:opt.image_url }} style={{ width:84, height:84 }}/>
                     ) : (
                       <View style={{ width:84, height:84, backgroundColor:T.surface2, alignItems:"center", justifyContent:"center" }}>
-                        <Text style={{ fontSize:24 }}>🖼️</Text>
                       </View>
                     )}
                     <View style={{ flex:1, padding:12, justifyContent:"center" }}>
@@ -373,7 +372,7 @@ export default function BookingScreen() {
               <Input value={form.hourly_rate??""} onChangeText={v=>setForm(p=>({...p,hourly_rate:v}))} keyboardType="decimal-pad"/>
             </Field>
             <View style={{ backgroundColor:T.surface2, borderRadius:T.r.md, padding:12, marginBottom:14 }}>
-              <Text style={{ fontSize:13, color:T.muted }}>{t("booking.pageSettings.yourPage")} <Text style={{ color:T.brand, fontWeight:"600" }}>vimen.app/b/{form.booking_slug||t("booking.slugPlaceholder")}</Text></Text>
+              <Text style={{ fontSize:13, color:T.muted }}>{t("booking.pageSettings.yourPage")} <Text style={{ color:T.brand, fontWeight:"600" }}>Vimen.app/b/{form.booking_slug||t("booking.slugPlaceholder")}</Text></Text>
             </View>
             <Btn onPress={handleSaveSettings} disabled={saving}>{saving?t("booking.pageSettings.saving"):t("booking.pageSettings.save")}</Btn>
           </Card>
@@ -431,7 +430,6 @@ export default function BookingScreen() {
             </View>
           ) : (
             <View style={{ width:"100%", height:120, borderRadius:T.r.md, backgroundColor:T.surface2, alignItems:"center", justifyContent:"center", borderWidth:1, borderColor:T.border, borderStyle:"dashed" }}>
-              <Text style={{ fontSize:24, marginBottom:4 }}>🖼️</Text>
               <Text style={{ fontSize:13, fontWeight:"600", color:T.muted }}>{t("booking.options.sheet.addPhoto")}</Text>
             </View>
           )}
@@ -489,7 +487,7 @@ function BookingCard({ b, onAccept, onDecline, t, statusColor }) {
         </View>
         <Badge color={statusColor[b.status]||"gray"}>{t(`booking.status.${b.status}`)}</Badge>
       </View>
-      {b.preferred_date && <Text style={{ fontSize:13, color:T.muted, marginBottom:6 }}>📅 {t("booking.card.preferred")}: {fmtDate(b.preferred_date)}</Text>}
+      {b.preferred_date && <Text style={{ fontSize:13, color:T.muted, marginBottom:6 }}>{t("booking.card.preferred")}: {fmtDate(b.preferred_date)}</Text>}
 
       {/* Selected catalogue option, if the client picked one */}
       {b.selected_option_id && b.service_option?.title && (
@@ -520,8 +518,8 @@ function BookingCard({ b, onAccept, onDecline, t, statusColor }) {
       <Text style={{ fontSize:11, color:T.hint, marginBottom: isPending?10:0 }}>{t("booking.card.received")} {fmtDate(b.created_at)}</Text>
       {isPending && (
         <View style={[SS.row, { gap:8 }]}>
-          <Btn size="sm" variant="success" onPress={onAccept} style={{ flex:1, justifyContent:"center" }}>✓ {t("booking.card.accept")}</Btn>
-          <Btn size="sm" variant="danger"  onPress={onDecline} style={{ flex:1, justifyContent:"center" }}>✕ {t("booking.card.decline")}</Btn>
+          <Btn size="sm" variant="success" onPress={onAccept} style={{ flex:1, justifyContent:"center" }}>{t("booking.card.accept")}</Btn>
+          <Btn size="sm" variant="danger"  onPress={onDecline} style={{ flex:1, justifyContent:"center" }}>{t("booking.card.decline")}</Btn>
         </View>
       )}
     </Card>

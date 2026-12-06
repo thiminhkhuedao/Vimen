@@ -291,7 +291,7 @@ export default function QuotesScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal:16, paddingBottom:100 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>load(true)} tintColor={T.brand}/>}>
         {current.length===0
-          ? <EmptyState icon="📋" message={tr("quotes.empty")} action={<Btn size="sm" onPress={openAdd}>{tr("quotes.screen.createQuoteBtn")}</Btn>}/>
+          ? <EmptyState message={tr("quotes.empty")} action={<Btn size="sm" onPress={openAdd}>{tr("quotes.screen.createQuoteBtn")}</Btn>}/>
           : current.map(q=>{
               const cl = getClient(q.client_id??q.client?.id);
               return (
@@ -311,9 +311,9 @@ export default function QuotesScreen() {
                     </View>
                   </View>
                   <View style={[SS.row, { marginTop:10, gap:8, flexWrap:"wrap" }]}>
-                    {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="success" onPress={()=>{setSignSheet(q);setSignName("");}}>✍️ {tr("quotes.screen.signBtn")}</Btn>}
-                    {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="ghost" onPress={()=>handleSendEmail(q)}>📧 {tr("quotes.emailShort") || "Email"}</Btn>}
-                    <Btn size="sm" variant="ghost" disabled={pdfBusy} onPress={()=>handleDownloadPdf(q)}>📄 PDF</Btn>
+                    {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="success" onPress={()=>{setSignSheet(q);setSignName("");}}>{tr("quotes.screen.signBtn")}</Btn>}
+                    {["draft","sent","viewed"].includes(q.status) && <Btn size="sm" variant="ghost" onPress={()=>handleSendEmail(q)}>{tr("quotes.emailShort") || "Email"}</Btn>}
+                    <Btn size="sm" variant="ghost" disabled={pdfBusy} onPress={()=>handleDownloadPdf(q)}>PDF</Btn>
                     {q.status==="accepted" && !q.job_id && <Btn size="sm" onPress={()=>convertToJob(q)}>{tr("quotes.preview.convertToJob")}</Btn>}
                     <Btn size="sm" variant="danger" onPress={()=>handleDelete(q.id)}>{tr("quotes.screen.deleteBtn")}</Btn>
                   </View>
@@ -394,7 +394,7 @@ export default function QuotesScreen() {
               <Input value={signName} onChangeText={setSignName} placeholder="Sarah Mitchell" autoFocus/>
             </Field>
             <Text style={{ fontSize:12, color:T.muted, marginBottom:12, lineHeight:18 }}>{tr("quotes.screen.signSheet.confirmText")}</Text>
-            <Btn onPress={()=>handleSign(signSheet)}>✍️ {tr("quotes.preview.signature.signBtn")}</Btn>
+            <Btn onPress={()=>handleSign(signSheet)}>{tr("quotes.preview.signature.signBtn")}</Btn>
           </>
         )}
       </Sheet>

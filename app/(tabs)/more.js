@@ -14,23 +14,23 @@ function getSections(t) {
     {
       title: t("more.sections.businessTools"),
       items: [
-        { label:t("more.items.quotes.label"),      icon:"📝", desc:t("more.items.quotes.desc"),      route:"/(screens)/quotes"    },
-        { label:t("more.items.payments.label"),    icon:"💳", desc:t("more.items.payments.desc"),    route:"/(screens)/payments"  },
-        { label:t("more.items.marketplace.label"), icon:"🛒", desc:t("more.items.marketplace.desc"), route:"/(tabs)/marketplace"  },
+        { label:t("more.items.quotes.label"),      desc:t("more.items.quotes.desc"),      route:"/(screens)/quotes"    },
+        { label:t("more.items.payments.label"),    desc:t("more.items.payments.desc"),    route:"/(screens)/payments"  },
+        { label:t("more.items.marketplace.label"), desc:t("more.items.marketplace.desc"), route:"/(tabs)/marketplace"  },
       ],
     },
     {
       title: t("more.sections.growth"),
       items: [
-        { label:t("more.items.reviews.label"),   icon:"⭐", desc:t("more.items.reviews.desc"),   route:"/(screens)/reviews"   },
-        { label:t("more.items.referrals.label"), icon:"🎁", desc:t("more.items.referrals.desc"), route:"/(screens)/referrals" },
-        { label:t("more.items.booking.label"),   icon:"📅", desc:t("more.items.booking.desc"),   route:"/(screens)/booking"   },
+        { label:t("more.items.reviews.label"),   desc:t("more.items.reviews.desc"),   route:"/(screens)/reviews"   },
+        { label:t("more.items.referrals.label"), desc:t("more.items.referrals.desc"), route:"/(screens)/referrals" },
+        { label:t("more.items.booking.label"),   desc:t("more.items.booking.desc"),   route:"/(screens)/booking"   },
       ],
     },
     {
       title: t("more.sections.compliance"),
       items: [
-        { label:t("more.items.certifications.label"), icon:"🏅", desc:t("more.items.certifications.desc"), route:"/(screens)/certifications" },
+        { label:t("more.items.certifications.label"), desc:t("more.items.certifications.desc"), route:"/(screens)/certifications" },
       ],
     },
     {
@@ -39,7 +39,7 @@ function getSections(t) {
       // et la suppression de compte.
       title: t("more.sections.account"),
       items: [
-        { label:t("more.items.settings.label"), icon:"⚙️", desc:t("more.items.settings.desc"), route:"/(tabs)/settings" },
+        { label:t("more.items.settings.label"), desc:t("more.items.settings.desc"), route:"/(tabs)/settings" },
       ],
     },
   ];
@@ -88,14 +88,10 @@ export default function MoreScreen() {
                 <TouchableOpacity key={item.label} onPress={()=>go(item.route)}
                   activeOpacity={0.7}
                   style={{ flexDirection:"row", alignItems:"center", padding:16, borderBottomWidth:idx<section.items.length-1?1:0, borderBottomColor:T.border }}>
-                  <View style={{ width:40, height:40, borderRadius:T.r.md, backgroundColor:T.surface2, alignItems:"center", justifyContent:"center", marginRight:14 }}>
-                    <Text style={{ fontSize:20 }}>{item.icon}</Text>
-                  </View>
                   <View style={{ flex:1 }}>
                     <Text style={{ fontSize:15, fontWeight:"600", color:T.text }}>{item.label}</Text>
                     <Text style={{ fontSize:12, color:T.muted, marginTop:1 }}>{item.desc}</Text>
                   </View>
-                  <Text style={{ fontSize:18, color:T.hint }}>›</Text>
                 </TouchableOpacity>
               ))}
             </View>

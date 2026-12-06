@@ -8,7 +8,7 @@ export default {
     delete: "Supprimer",
     edit: "Modifier",
     add: "Ajouter",
-    remove: "Remove",
+    remove: "Retirer",
     back: "Retour",
     done: "Terminé",
     confirm: "Confirmer",
@@ -19,7 +19,7 @@ export default {
     error: "Une erreur est survenue",
     success: "Succès",
     noData: "Rien ici pour l'instant",
-    viewAll: "Tout voir →",
+    viewAll: "Tout voir",
     share: "Partager",
     copy: "Copier",
     copied: "Copié !",
@@ -37,12 +37,22 @@ export default {
     signOut: "Se déconnecter",
     signIn: "Se connecter",
     signUp: "S'inscrire",
-    next: "Suivant →"
+    next: "Suivant"
   },
   auth: {
+    backToSignIn: "Retour à la connexion",
+    forgotPasswordTitle: "Mot de passe oublié",
+    forgotPasswordSub: "Saisissez votre adresse e-mail : nous vous enverrons un code pour réinitialiser votre mot de passe.",
+    newPassword: "Nouveau mot de passe",
+    resetCodeLabel: "Code de vérification",
+    resetCodeSent: "Nous avons envoyé un code à 6 chiffres à {{email}}.",
+    resetPasswordBtn: "Réinitialiser le mot de passe",
+    resettingPassword: "Réinitialisation…",
+    sendResetCode: "Envoyer le code",
+    sendingResetCode: "Envoi du code…",
     welcomeBack: "Bon retour",
     createAccount: "Créer un compte",
-    signInSub: "Connectez-vous à votre compte vimen",
+    signInSub: "Connectez-vous à votre compte Vimen",
     signUpSub: "Démarrez gratuitement — sans carte bancaire",
     email: "Adresse e-mail",
     password: "Mot de passe",
@@ -69,7 +79,7 @@ export default {
     feature5: "Demandes d'avis automatiques",
     signInBtn: "Se connecter",
     signInLink: "Se connecter",
-    backToSignUp: "← Retour à l'inscription",
+    backToSignUp: "Retour à l'inscription",
     username: "Nom d'utilisateur",
     verifyIntro: "Nous avons envoyé un code à 6 chiffres à {{email}}. Saisis-le ci-dessous pour vérifier ton compte.",
     agreePrefix: "J'accepte la",
@@ -103,13 +113,14 @@ export default {
     continueBtn: "Continuer"
   },
   nav: {
+    home: "Accueil",
     dashboard: "Tableau de bord",
     jobs: "Missions",
     quotes: "Devis",
     clients: "Clients",
     invoices: "Factures",
     booking: "Réservations",
-    payments: "vimen Pay",
+    payments: "Vimen Pay",
     marketplace: "Marketplace",
     reviews: "Avis",
     referrals: "Parrainage",
@@ -121,7 +132,7 @@ export default {
     account: "Compte"
   },
   dashboard: {
-    greeting: "Bonjour, {{name}} 👋",
+    greeting:"Bonjour, {{name}}",
     earned: "Encaissé",
     outstanding: "En attente",
     upcoming: "{{jobs}} à venir",
@@ -130,17 +141,17 @@ export default {
     unpaid: "{{count}} impayée(s)",
     scheduled: "Planifiée(s)",
     total: "Total",
-    newRequests: "🔔 {{count}} nouvelle(s) demande(s)",
-    bookingLive: "Votre page de réservation est en ligne ✨",
+    newRequests:"{{count}} nouvelle(s) demande(s)",
+    bookingLive:"Votre page de réservation est en ligne",
     recentActivity: "Activité récente",
     noUpcoming: "Aucune {{jobs}} à venir",
     noActivity: "Aucun travail terminé pour l'instant",
     thereFallback: "là",
-    planPro: "Forfait Pro ⚡",
+    planPro:"Forfait Pro",
     planFree: "Forfait gratuit",
     requestSingular: "demande",
     requestPlural: "demandes",
-    invoicesLink: "Factures →",
+    invoicesLink: "Factures",
     noInvoiceLabel: "aucune facture",
     loadErrorRetry: "Impossible de charger votre tableau de bord — appuyez pour réessayer"
   },
@@ -149,7 +160,7 @@ export default {
     new: "+ Nouvelle mission",
     scheduled: "Planifiées ({{count}})",
     completed: "Terminées ({{count}})",
-    markDone: "✓ Marquer terminée",
+    markDone:"Marquer terminée",
     noUpcoming: "Aucun job à venir",
     noCompleted: "Aucune mission terminée",
     addFirst: "Ajouter le premier job",
@@ -202,8 +213,8 @@ export default {
     archived: "Archivés ({{count}})",
     noQuotes: "Aucun devis pour l'instant",
     create: "Créer le devis",
-    sign: "✍️ Signer",
-    convertToJob: "→ Convertir en mission",
+    sign:"Signer",
+    convertToJob: "Convertir en mission",
     client: "Client",
     title_: "Titre du devis",
     validUntil: "Valable jusqu'au",
@@ -224,7 +235,7 @@ export default {
     other: "Autre",
     signTitle: "Signature électronique du client",
     signSub: "En saisissant son nom, le client confirme qu'il accepte ce devis.",
-    signCta: "✍️ Signer et accepter le devis",
+    signCta:"Signer et accepter le devis",
     status: {
       draft: "Brouillon",
       sent: "Envoyé",
@@ -269,11 +280,11 @@ export default {
         clientTitleRequired: "Le client et le titre sont obligatoires",
         failedCreate: "Échec de la création du devis",
         enterClientName: "Saisissez le nom du client",
-        acceptedTitle: "✓ Devis accepté",
+        acceptedTitle:"Devis accepté",
         signedByMessage: "Signé par {{name}}",
         convertTitle: "Convertir en chantier ?",
         convertMessage: "Cela créera un nouveau chantier planifié à partir de ce devis.",
-        jobCreated: "✓ Chantier créé",
+        jobCreated:"Chantier créé",
         errorConverting: "Impossible de créer le chantier. Réessaie."
       }
     },
@@ -325,9 +336,9 @@ export default {
     all: "Toutes",
     unpaid: "Impayées",
     overdue: "En retard",
-    markPaid: "✓ Marquer payée",
-    email: "📧 Envoyer par e-mail",
-    paymentLink: "💳 Lien de paiement",
+    markPaid:"Marquer payée",
+    email:"Envoyer par e-mail",
+    paymentLink:"Lien de paiement",
     billTo: "Facturé à",
     noInvoices: "Aucune facture pour l'instant",
     createFirst: "Créer la première facture",
@@ -347,7 +358,7 @@ export default {
     markPaidShort: "Marquer payée",
     emailShort: "Email",
     paymentLinkShort: "Lien de paiement",
-    emailedTitle: "✓ Facture envoyée",
+    emailedTitle:"Facture envoyée",
     emailedSentTo: "Envoyée à {email}",
     emailFailedTitle: "Échec de l'envoi",
     createInvoiceButton: "Créer la facture",
@@ -445,10 +456,10 @@ export default {
     accepted: "Acceptées — {{count}}",
     declined: "Refusées — {{count}}",
     noRequests: "Aucune demande de réservation pour l'instant. Partagez votre page pour en recevoir.",
-    accept: "✓ Accepter",
-    decline: "✕ Refuser",
+    accept:"Accepter",
+    decline:"Refuser",
     received: "Reçue le {{date}}",
-    openPreview: "👁 Voir ma page en ligne",
+    openPreview:"Voir ma page en ligne",
     opening: "Ouverture…",
     previewSub: "Ceci ouvre votre vraie page de réservation — exactement ce que voient vos clients quand ils cliquent sur votre lien.",
     slugLabel: "Identifiant de votre page de réservation",
@@ -461,8 +472,8 @@ export default {
     noPayment: "Sans engagement · Devis gratuit",
     noPaymentProf: "Sans engagement · Confidentiel",
     noPaymentBeauty: "Sans engagement · Confirmation par message",
-    sendRequest: "Envoyer la demande →",
-    sendConsult: "Envoyer la demande →",
+    sendRequest: "Envoyer la demande",
+    sendConsult: "Envoyer la demande",
     requestTitle: "Demander un rendez-vous",
     whichService: "Quelle prestation ?",
     regarding: "Quel est l'objet de votre demande ?",
@@ -534,7 +545,7 @@ export default {
     },
     alerts: {
       updateFailed: "Échec de la mise à jour",
-      saved: "Enregistré ✓",
+      saved:"Enregistré",
       previewFailedTitle: "Impossible d'ouvrir l'aperçu",
       previewFailedMsg: "Vérifiez votre connexion et réessayez.",
       saveFailed: "Impossible d'enregistrer. Réessaie."
@@ -557,9 +568,9 @@ export default {
     unavailable: "Indisponible"
   },
   payments: {
-    title: "vimen Pay 💳",
+    title:"Vimen Pay",
     overview: {
-      activeBanner: "✓ vimen Pay actif",
+      activeBanner:"Vimen Pay actif",
       connected: "Connecté",
       recentPayments: "Paiements récents",
       noPayments: "Aucun paiement pour le moment",
@@ -580,7 +591,7 @@ export default {
       twoDays: "2 jours",
       paidOut: "Versé",
       total: "Total",
-      autoTitle: "🏦 Versements automatiques",
+      autoTitle:"Versements automatiques",
       autoDescription: "Les revenus sont automatiquement versés tous les 2 jours ouvrés sur votre compte bancaire connecté.",
       empty: "Aucun versement pour le moment",
       summary: "{{count}} transactions · ••••{{last4}}",
@@ -595,8 +606,8 @@ export default {
       feeRows: {
         stripeProcessing: "Traitement Stripe",
         stripeProcessingNote: "Taux standard UK",
-        vimenPay: "vimen Pay",
-        vimenPayNote: "Commission plateforme",
+        VimenPay: "Vimen Pay",
+        VimenPayNote: "Commission plateforme",
         total: "Total",
         totalNote: "Sur une facture de 500 € = 17 €"
       },
@@ -619,10 +630,10 @@ export default {
     feeTitle: "Détail des frais — exemple 550 €",
     invoiceAmount: "Montant de la facture",
     stripeFee: "Frais Stripe (1,4 %+0,25 €)",
-    vimenFee: "vimen Pay (2 %)",
+    VimenFee: "Vimen Pay (2 %)",
     youReceive: "Vous recevez",
-    connected: "✓ vimen Pay actif",
-    autoPayouts: "🏦 Virements automatiques",
+    connected:"Vimen Pay actif",
+    autoPayouts:"Virements automatiques",
     autoPayoutsSub: "Vos gains sont virés automatiquement tous les 2 jours ouvrés sur votre compte bancaire.",
     noPayouts: "Aucun virement pour l'instant",
     stripeConnect: "Stripe Connect",
@@ -651,7 +662,7 @@ export default {
       title: "Détail des frais — exemple facture de 550 €",
       invoiceAmount: "Montant de la facture",
       stripeFee: "Frais Stripe (1,4%+20p)",
-      vimenPayFee: "vimen Pay (2%)",
+      VimenPayFee: "Vimen Pay (2%)",
       youReceive: "Vous recevez"
     },
     status: {
@@ -704,8 +715,8 @@ export default {
     yourEmail: "Votre e-mail *",
     description: "Description *",
     postTitle: "Titre *",
-    postCta: "🚀 Publier l'annonce",
-    interested: "✋ Je suis intéressé(e)",
+    postCta:"Publier l'annonce",
+    interested:"Je suis intéressé(e)",
     allProfessions: "Toutes professions",
     typeDemand: "Demande",
     typeSale: "À vendre",
@@ -718,7 +729,7 @@ export default {
     postRequiredFields: "Titre, localisation et email requis",
     postFailed: "Impossible de publier ton annonce.",
     nameEmailRequired: "Nom et email requis",
-    interestSentTitle: "✓ Intérêt envoyé !",
+    interestSentTitle:"Intérêt envoyé !",
     interestSentMessage: "L'auteur de l'annonce sera notifié.",
     tabAll: "Toutes",
     tabDemands: "Demandes",
@@ -790,14 +801,14 @@ export default {
   reviews: {
     title: "Avis",
     addManually: "+ Ajouter",
-    request: "📱 Demander",
+    request:"Demander",
     averageRating: "{{rating}} de moyenne",
     verified: "Vérifié",
     onGoogle: "Sur Google",
     pending: "En attente",
     noReviews: "Aucun avis pour l'instant",
     requestFirst: "Demandez votre premier avis",
-    connectGoogle: "🔍 Connecter Google Business",
+    connectGoogle:"Connecter Google Business",
     connectSub: "Permettez aux clients d'accéder directement à votre profil Google",
     sendRequest: "Demander un avis",
     requestTitle: "Demander un avis",
@@ -809,7 +820,7 @@ export default {
     reviewBody: "Avis",
     whatSaid: "Qu'a dit le client ?",
     addReview: "Ajouter l'avis",
-    pushGoogle: "🔍 Inviter le client à poster sur Google",
+    pushGoogle:"Inviter le client à poster sur Google",
     requestModal: {
       title: "Demander un avis",
       intro: "Choisis un chantier terminé, puis partage un message prêt à envoyer pour demander un avis à ton client, avec un lien direct vers ta page Google.",
@@ -830,9 +841,9 @@ export default {
     },
     toast: {
       selectCompletedJob: "Sélectionnez un chantier terminé",
-      requestSent: "Demande d'avis partagée à {{name}} ✓",
+      requestSent:"Demande d'avis partagée à {{name}}",
       nameRatingRequired: "Nom et note requis",
-      reviewAdded: "Avis ajouté ✓",
+      reviewAdded:"Avis ajouté",
       markedPushedToGoogle: "Marqué comme publié sur Google"
     },
     fallback: {
@@ -875,7 +886,7 @@ export default {
         reviewPlaceholder: "Qu'a-t-il/elle dit ?"
       },
       alerts: {
-        requestSentTitle: "✓ Demande d'avis envoyée",
+        requestSentTitle:"Demande d'avis envoyée",
         requestSentMessage: "Demande partagée à {{name}}",
         clientNameRequired: "Le nom du client est requis"
       }
@@ -896,8 +907,8 @@ export default {
     active: "Actives — {{count}}",
     expiring: "Expirant bientôt — {{count}}",
     expired: "Expirées — {{count}}",
-    visibleNote: "✓ Les certificats actifs sont visibles sur votre page de réservation publique",
-    expiryAlert: "⚠️ {{count}} certification(s) expirant bientôt",
+    visibleNote:"Les certificats actifs sont visibles sur votre page de réservation publique",
+    expiryAlert:"{{count}} certification(s) expirant bientôt",
     noExpiry: "Sans expiration",
     certName: "Nom de la certification *",
     issuingBody: "Organisme délivrant",
@@ -920,9 +931,9 @@ export default {
       expiring: "Expirent bientôt",
       expired: "Expirées"
     },
-    expiringAlert: "⚠️ {{count}} certification(s) expirant bientôt",
-    expiringAlert_one: "⚠️ {{count}} certificat expire bientôt",
-    expiringAlert_other: "⚠️ {{count}} certificats expirent bientôt",
+    expiringAlert:"{{count}} certification(s) expirant bientôt",
+    expiringAlert_one:"{{count}} certificat expire bientôt",
+    expiringAlert_other:"{{count}} certificats expirent bientôt",
     sections: {
       active: "Actives — {{count}}",
       active_one: "Active — {{count}}",
@@ -979,7 +990,7 @@ export default {
     referSomeoneBtn: "Parrainer quelqu'un",
     modal: {
       title: "Parrainer un artisan",
-      intro: "Vous connaissez un électricien, un plombier ou un maçon à qui vimen pourrait plaire ? Quand il s'inscrit et termine son premier chantier, vous gagnez tous les deux 2 mois de Pro offerts.",
+      intro: "Vous connaissez un électricien, un plombier ou un maçon à qui Vimen pourrait plaire ? Quand il s'inscrit et termine son premier chantier, vous gagnez tous les deux 2 mois de Pro offerts.",
       theirNameLabel: "Son nom (facultatif)",
       theirEmailLabel: "Son email *",
       giftNote: "Il recevra une invitation personnelle avec votre lien de parrainage. Quand il active son compte, vous gagnez tous les deux 2 mois de Pro offerts.",
@@ -1009,8 +1020,8 @@ export default {
     monthsFree: "Mois offerts",
     totalSent: "Total envoyés",
     myLink: "Votre lien de parrainage",
-    shareLink: "📤 Partager le lien",
-    sendInvite: "✉️ Envoyer une invitation",
+    shareLink:"Partager le lien",
+    sendInvite:"Envoyer une invitation",
     howItWorks: "Comment ça marche",
     yourReferrals: "Vos filleuls ({{count}})",
     noReferrals: "Aucun parrainage pour l'instant",
@@ -1021,7 +1032,7 @@ export default {
     reward: "+{{months}} mois Pro",
     sending: "Envoi…",
     sendCta: "Envoyer l'invitation",
-    linkSub: "Partagez ce lien avec n'importe quel artisan. Quand il termine sa première mission sur vimen, vous recevez tous les deux {{months}} mois Pro offerts.",
+    linkSub: "Partagez ce lien avec n'importe quel artisan. Quand il termine sa première mission sur Vimen, vous recevez tous les deux {{months}} mois Pro offerts.",
     status: {
       pending: "En attente",
       signed_up: "Inscrit",
@@ -1036,7 +1047,7 @@ export default {
       },
       linkCard: {
         title: "Your referral link",
-        bodyPrefix: "Partagez ceci avec tout artisan que vous connaissez. Quand il termine son premier chantier sur vimen, vous obtenez tous les deux ",
+        bodyPrefix: "Partagez ceci avec tout artisan que vous connaissez. Quand il termine son premier chantier sur Vimen, vous obtenez tous les deux ",
         boldPhrase: "2 mois de Pro offerts",
         bodySuffix: ".",
         shareLinkBtn: "Partager le lien",
@@ -1054,7 +1065,7 @@ export default {
         },
         step3: {
           title: "Il termine un chantier",
-          desc: "Après son premier chantier sur vimen, le parrainage est validé."
+          desc: "Après son premier chantier sur Vimen, le parrainage est validé."
         },
         step4: {
           title: "Vous obtenez tous les deux 2 mois de Pro offerts",
@@ -1078,9 +1089,9 @@ export default {
       alerts: {
         emailRequired: "Email requis",
         failedToSend: "Échec de l'envoi du parrainage",
-        sentTitle: "✓ Parrainage envoyé !",
+        sentTitle:"Parrainage envoyé !",
         sentMessage: "Invitation envoyée à {{email}}",
-        shareMessage: "J'utilise vimen pour gérer mon activité — hyper simple pour les devis, les factures et les paiements. Inscris-toi gratuitement : {{url}}"
+        shareMessage: "J'utilise Vimen pour gérer mon activité — hyper simple pour les devis, les factures et les paiements. Inscris-toi gratuitement : {{url}}"
       }
     },
     savedOpeningMail: "Enregistré ! Ouverture de ton app mail pour finaliser l'envoi..."
@@ -1122,12 +1133,12 @@ export default {
     notifications: "Alertes",
     plan: {
       current: "Forfait actuel",
-      pro: "⚡ Pro",
+      pro:"Pro",
       free: "Gratuit",
       mostPopular: "LE PLUS POPULAIRE",
-      upgrade: "Passer à Pro →",
+      upgrade: "Passer à Pro",
       downgrade: "Rétrograder",
-      currentPlanLabel: "✓ Forfait actuel",
+      currentPlanLabel:"Forfait actuel",
       comingSoonTitle: "Bientôt disponible",
       comingSoonMsg: "La facturation Stripe s'ouvrira ici.",
       signOut: "Se déconnecter",
@@ -1185,9 +1196,9 @@ export default {
     notifOverdue: "Rappels de factures en retard",
     savePreferences: "Enregistrer les préférences",
     currentPlan: "Abonnement actuel",
-    upgrade: "Passer à Pro →",
+    upgrade: "Passer à Pro",
     downgrade: "Rétrograder",
-    currentPlanBadge: "✓ Abonnement actuel",
+    currentPlanBadge:"Abonnement actuel",
     mostPopular: "LE PLUS CHOISI",
     signOutConfirm: "Se déconnecter ?",
     languageTitle: "Language / Langue",
@@ -1218,7 +1229,7 @@ export default {
     },
     alerts: {
       saveFailed: "Échec de l'enregistrement",
-      saved: "✓ Enregistré"
+      saved:"Enregistré"
     },
     vertical: {
       remove: "Supprimer",
@@ -1232,7 +1243,7 @@ export default {
   more: {
     title: "Plus",
     plan: {
-      pro: "⚡ Pro",
+      pro:"Pro",
       free: "Gratuit"
     },
     sections: {
@@ -1247,7 +1258,7 @@ export default {
         desc: "Créez des devis, faites-les valider par le client"
       },
       payments: {
-        label: "vimen Pay",
+        label: "Vimen Pay",
         desc: "Paiements, transactions, versements"
       },
       marketplace: {

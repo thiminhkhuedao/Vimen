@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
       }],
       after_completion: {
         type: "redirect",
-        redirect: { url: `${Deno.env.get("APP_URL") ?? "https://vimen.app"}/paid?invoice=${invoiceId}` },
+        redirect: { url: `${Deno.env.get("APP_URL") ?? "https://Vimen.app"}/paid?invoice=${invoiceId}` },
       },
       metadata: {
         invoice_id: invoiceId,

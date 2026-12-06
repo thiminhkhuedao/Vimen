@@ -15,7 +15,7 @@ const CONTENT = {
   fr: {
     title: "Mentions Légales",
     updated: `Dernière mise à jour : ${L.fr.updated}`,
-    intro: `Les présentes mentions légales s'appliquent au site et à l'application Vimen (« le Service »), accessible à l'adresse vimen.app.`,
+    intro: `Les présentes mentions légales s'appliquent au site et à l'application Vimen (« le Service »), accessible à l'adresse Vimen.app.`,
     sections: [
       {
         h: "1. Éditeur du site",
@@ -59,7 +59,7 @@ Hébergement de la base de données : Supabase Inc. — 970 Toa Payoh North #07-
   en: {
     title: "Legal Notice",
     updated: `Last updated: ${L.en.updated}`,
-    intro: `This legal notice applies to the Vimen website and application ("the Service"), accessible at vimen.app.`,
+    intro: `This legal notice applies to the Vimen website and application ("the Service"), accessible at Vimen.app.`,
     sections: [
       {
         h: "1. Site publisher",

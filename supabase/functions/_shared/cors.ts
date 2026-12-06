@@ -18,8 +18,8 @@
 //   });
 
 const ALLOWED_ORIGINS = [
-  "https://vimen.com",
-  "https://www.vimen.com",
+  "https://Vimen.com",
+  "https://www.Vimen.com",
   "http://localhost:5173", // Vite dev server, à retirer si tu veux verrouiller aussi en dev
 ];
 

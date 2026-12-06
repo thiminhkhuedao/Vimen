@@ -44,7 +44,7 @@ const CLIENT_TYPES = new Set(["job_reminder", "review_request"]);
 const OWNER_TYPES = new Set(["invoice_paid", "new_booking", "overdue_invoice"]);
 
 // ── CORS ─────────────────────────────────────────────────────────────
-const ALLOWED_ORIGINS = ["https://vimen.app", "https://www.vimen.app", "http://localhost:5173"];
+const ALLOWED_ORIGINS = ["https://Vimen.app", "https://www.Vimen.app", "http://localhost:5173"];
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("Origin") ?? "";

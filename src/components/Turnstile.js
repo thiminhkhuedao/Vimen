@@ -67,7 +67,7 @@ export default function Turnstile({ onVerify, onExpire }) {
     <View style={styles.container}>
       <WebView
         ref={webviewRef}
-        source={{ html: HTML, baseUrl: "https://vimen.app" }}
+        source={{ html: HTML, baseUrl: "https://Vimen.app" }}
         onMessage={handleMessage}
         style={styles.webview}
         scrollEnabled={false}

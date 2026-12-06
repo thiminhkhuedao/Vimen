@@ -21,8 +21,8 @@
  *   supabase functions deploy send-quote-email --project-ref <ID>
  *
  * Secrets requis :   RESEND_API_KEY
- * Secrets optionnels: APP_URL (défaut https://vimen.app), FROM_EMAIL
- *                     (défaut quotes@vimen.app — domaine à vérifier dans
+ * Secrets optionnels: APP_URL (défaut https://Vimen.app), FROM_EMAIL
+ *                     (défaut quotes@Vimen.app — domaine à vérifier dans
  *                     Resend), FROM_NAME (défaut Vimen)
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -31,8 +31,8 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
-const APP_URL = (Deno.env.get("APP_URL") ?? "https://vimen.app").replace(/\/+$/, "");
-const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "quotes@vimen.app";
+const APP_URL = (Deno.env.get("APP_URL") ?? "https://Vimen.app").replace(/\/+$/, "");
+const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "quotes@Vimen.app";
 const FROM_NAME = Deno.env.get("FROM_NAME") ?? "Vimen";
 
 const MAX_BODY_BYTES = 4 * 1024;
@@ -40,7 +40,7 @@ const DAILY_LIMIT = 100;
 
 // ── CORS (les appels depuis l'app mobile n'ont pas d'Origin, seuls les
 // navigateurs sont concernés) ────────────────────────────────────────
-const ALLOWED_ORIGINS = ["https://vimen.app", "https://www.vimen.app", "http://localhost:5173"];
+const ALLOWED_ORIGINS = ["https://Vimen.app", "https://www.Vimen.app", "http://localhost:5173"];
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("Origin") ?? "";

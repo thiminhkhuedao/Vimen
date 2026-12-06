@@ -55,7 +55,7 @@ export default function SignInScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>⚡ vimen</Text>
+        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>Vimen</Text>
         <Text style={{ fontSize: 22, fontWeight: "800", color: T.text, marginBottom: 6 }}>{t("auth.welcomeBack")}</Text>
         <Text style={{ fontSize: 14, color: T.muted, marginBottom: 28 }}>{t("auth.signInSub")}</Text>
 
@@ -91,7 +91,7 @@ export default function SignInScreen() {
           }}
         >
           <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-            {loading ? t("auth.signingIn") : t("auth.signInBtn") + " →"}
+            {loading ? t("auth.signingIn") : t("auth.signInBtn")}
           </Text>
         </TouchableOpacity>
 

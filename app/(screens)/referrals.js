@@ -23,7 +23,7 @@ export default function ReferralsScreen() {
   const [saving,    setSaving]    = useState(false);
 
   const myCode = `TRD-${(profile?.name||"USER").replace(/\s/g,"").slice(0,4).toUpperCase()}${(profile?.id||"0000").slice(0,4).toUpperCase()}`;
-  const referralUrl = `https://vimen.app/signup?ref=${myCode}`;
+  const referralUrl = `https://Vimen.app/signup?ref=${myCode}`;
 
   const load = useCallback(async (refresh=false) => {
     if (!profile?.id) return;
@@ -129,8 +129,8 @@ export default function ReferralsScreen() {
             <Text style={{ fontSize:12, color:T.muted, fontFamily:"monospace" }} numberOfLines={1}>{referralUrl}</Text>
           </View>
           <View style={[SS.row, { gap:8 }]}>
-            <Btn style={{ flex:1, justifyContent:"center" }} onPress={shareLink}>📤 {t("referrals.screen.linkCard.shareLinkBtn")}</Btn>
-            <Btn variant="ghost" style={{ flex:1, justifyContent:"center" }} onPress={()=>setSheet(true)}>✉️ {t("referrals.screen.linkCard.sendInviteBtn")}</Btn>
+            <Btn style={{ flex:1, justifyContent:"center" }} onPress={shareLink}>{t("referrals.screen.linkCard.shareLinkBtn")}</Btn>
+            <Btn variant="ghost" style={{ flex:1, justifyContent:"center" }} onPress={()=>setSheet(true)}>{t("referrals.screen.linkCard.sendInviteBtn")}</Btn>
           </View>
         </Card>
 
@@ -153,7 +153,7 @@ export default function ReferralsScreen() {
         {/* Referrals list */}
         <Text style={{ fontSize:12, fontWeight:"700", color:T.muted, textTransform:"uppercase", letterSpacing:0.5, marginBottom:10 }}>{t("referrals.screen.yourReferralsCount", { count: referrals.length })}</Text>
         {referrals.length===0
-          ? <EmptyState icon="🎁" message={t("referrals.screen.emptyMessage")} action={<Btn size="sm" onPress={()=>setSheet(true)}>{t("referrals.table.referFirst")}</Btn>}/>
+          ? <EmptyState message={t("referrals.screen.emptyMessage")} action={<Btn size="sm" onPress={()=>setSheet(true)}>{t("referrals.table.referFirst")}</Btn>}/>
           : referrals.map(r=>(
               <Card key={r.id} style={{ marginBottom:8 }}>
                 <View style={SS.spaceBetween}>
@@ -184,7 +184,7 @@ export default function ReferralsScreen() {
         </Field>
         <View style={{ backgroundColor:T.brandLight, borderRadius:T.r.md, padding:12, marginBottom:14 }}>
           <Text style={{ fontSize:13, color:T.brand, lineHeight:20 }}>
-            🎁 {t("referrals.screen.sheet.giftNote")}
+            {t("referrals.screen.sheet.giftNote")}
           </Text>
         </View>
         <Btn onPress={sendReferral} disabled={saving}>{saving?t("referrals.screen.sheet.sending"):t("referrals.screen.sheet.sendInviteBtn")}</Btn>

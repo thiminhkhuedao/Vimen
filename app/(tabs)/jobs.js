@@ -183,7 +183,7 @@ export default function JobsScreen() {
       <View style={{ backgroundColor: T.surface, paddingTop: insets.top + 8, paddingBottom: 14, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: T.border }}>
         <View style={[SS.spaceBetween]}>
           <Text style={{ fontSize: 22, fontWeight: "900", color: T.text, letterSpacing: -0.5 }}>{t("nav.jobs")}</Text>
-          <Btn size="sm" onPress={openAdd}>+ {t("jobs.newJobShort")}</Btn>
+          <Btn size="sm" onPress={openAdd}>{t("jobs.newJobShort")}</Btn>
         </View>
 
         {/* Tabs */}
@@ -201,7 +201,7 @@ export default function JobsScreen() {
 
       {loadError && (
         <TouchableOpacity onPress={()=>load()} style={{ backgroundColor:T.redBg, marginHorizontal:16, marginTop:12, padding:12, borderRadius:10 }}>
-          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>⚠️ {t("jobs.loadErrorRetry")}</Text>
+          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>{t("jobs.loadErrorRetry")}</Text>
         </TouchableOpacity>
       )}
 
@@ -210,8 +210,8 @@ export default function JobsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={T.brand}/>}
       >
         {current.length === 0
-          ? <EmptyState icon={tab === "scheduled" ? "📋" : "✅"} message={tab === "scheduled" ? t("jobs.noUpcoming") : t("jobs.noCompletedYet")}
-              action={tab === "scheduled" ? <Btn size="sm" onPress={openAdd}>+ {t("jobs.addFirst")}</Btn> : null}/>
+          ? <EmptyState message={tab === "scheduled" ? t("jobs.noUpcoming") : t("jobs.noCompletedYet")}
+              action={tab === "scheduled" ? <Btn size="sm" onPress={openAdd}>{t("jobs.addFirst")}</Btn> : null}/>
           : current.map(j => {
               const cl = getClient(j);
               return (
@@ -220,9 +220,9 @@ export default function JobsScreen() {
                     <View style={{ flex: 1, marginRight: 12 }}>
                       <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 4 }} numberOfLines={1}>{j.title}</Text>
                       <View style={[SS.row, { gap: 6, flexWrap: "wrap" }]}>
-                        <Text style={{ fontSize: 12, color: T.muted }}>📅 {fmtDate(j.date)} {j.time}</Text>
-                        {cl && <Text style={{ fontSize: 12, color: T.muted }}>· 👤 {cl.name}</Text>}
-                        <Text style={{ fontSize: 12, color: T.muted }}>· ⏱ {j.duration}{t("jobs.hoursShort")}</Text>
+                        <Text style={{ fontSize: 12, color: T.muted }}>{fmtDate(j.date)} {j.time}</Text>
+                        {cl && <Text style={{ fontSize: 12, color: T.muted }}>· {cl.name}</Text>}
+                        <Text style={{ fontSize: 12, color: T.muted }}>· {j.duration}{t("jobs.hoursShort")}</Text>
                       </View>
                       {j.notes ? <Text style={{ fontSize: 12, color: T.hint, marginTop: 4 }} numberOfLines={1}>{j.notes}</Text> : null}
                     </View>
@@ -233,7 +233,7 @@ export default function JobsScreen() {
                   </View>
                   <View style={[SS.row, { marginTop: 12, gap: 8 }]}>
                     {j.status === "scheduled" && (
-                      <Btn size="sm" variant="success" onPress={() => handleComplete(j.id)} style={{ flex: 1 }}>✓ {t("jobs.markDoneAction")}</Btn>
+                      <Btn size="sm" variant="success" onPress={() => handleComplete(j.id)} style={{ flex: 1 }}>{t("jobs.markDoneAction")}</Btn>
                     )}
                     <Btn size="sm" variant="ghost" onPress={() => openEdit(j)} style={{ flex: j.status === "scheduled" ? 0 : 1 }}>{t("common.edit")}</Btn>
                     <Btn size="sm" variant="danger" onPress={() => handleDelete(j.id)} style={{ flex: j.status === "scheduled" ? 0 : 1 }}>{t("common.delete")}</Btn>

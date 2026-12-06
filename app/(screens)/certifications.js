@@ -162,7 +162,7 @@ export default function CertificationsScreen() {
                     <ExpiryBadge expiry={c.expiry_date} t={t}/>
                     <View style={SS.row}>
                       <Btn size="sm" variant="ghost" onPress={()=>openEdit(c)} style={{ marginRight:6 }}>{t("common.edit")}</Btn>
-                      <Btn size="sm" variant="danger" onPress={()=>handleDelete(c.id)}>✕</Btn>
+                      <Btn size="sm" variant="danger" onPress={()=>handleDelete(c.id)}>{t("common.delete")}</Btn>
                     </View>
                   </View>
                 </View>
@@ -195,7 +195,7 @@ export default function CertificationsScreen() {
         )}
 
         {certs.length===0 && (
-          <EmptyState icon="🏅" message={t("certifications.empty.message")}
+          <EmptyState message={t("certifications.empty.message")}
             action={<Btn size="sm" onPress={()=>openAdd()}>{t("certifications.empty.action")}</Btn>}/>
         )}
 
@@ -208,7 +208,7 @@ export default function CertificationsScreen() {
               <TouchableOpacity key={c.name} onPress={()=>!already&&openAdd(c)}
                 style={{ paddingHorizontal:12, paddingVertical:6, borderRadius:T.r.full, borderWidth:1, borderColor:already?T.green:T.border, backgroundColor:already?T.greenBg:T.surface2 }}>
                 <Text style={{ fontSize:12, fontWeight:"600", color:already?T.green:T.muted }}>
-                  {already?"✓ ":""}{c.name}
+                  {c.name}
                 </Text>
               </TouchableOpacity>
             );

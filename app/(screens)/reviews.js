@@ -118,7 +118,7 @@ export default function ReviewsScreen() {
           <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("reviews.title")}</Text>
           <View style={SS.row}>
             <Btn size="sm" variant="ghost" onPress={()=>setAddSheet(true)} style={{ marginRight:8 }}>{t("reviews.screen.addBtn")}</Btn>
-            <Btn size="sm" onPress={()=>setReqSheet(true)}>📱 {t("reviews.screen.requestBtn")}</Btn>
+            <Btn size="sm" onPress={()=>setReqSheet(true)}>{t("reviews.screen.requestBtn")}</Btn>
           </View>
         </View>
       </View>
@@ -173,15 +173,14 @@ export default function ReviewsScreen() {
         <TouchableOpacity onPress={()=>Linking.openURL("https://business.google.com")}
           style={{ backgroundColor:T.blueBg, borderRadius:T.r.lg, padding:14, marginBottom:16, flexDirection:"row", alignItems:"center", justifyContent:"space-between" }}>
           <View>
-            <Text style={{ fontWeight:"700", color:T.blue }}>🔍 {t("reviews.screen.googleCta.title")}</Text>
+            <Text style={{ fontWeight:"700", color:T.blue }}>{t("reviews.screen.googleCta.title")}</Text>
             <Text style={{ fontSize:12, color:T.muted, marginTop:2 }}>{t("reviews.screen.googleCta.desc")}</Text>
           </View>
-          <Text style={{ color:T.blue, fontSize:18 }}>→</Text>
         </TouchableOpacity>
 
         {/* Reviews list */}
         {reviews.length===0
-          ? <EmptyState icon="⭐" message={t("reviews.list.empty")} action={<Btn size="sm" onPress={()=>setReqSheet(true)}>{t("reviews.screen.requestFirstBtn")}</Btn>}/>
+          ? <EmptyState message={t("reviews.list.empty")} action={<Btn size="sm" onPress={()=>setReqSheet(true)}>{t("reviews.screen.requestFirstBtn")}</Btn>}/>
           : reviews.map(r=>(
               <Card key={r.id} style={{ marginBottom:10 }}>
                 <View style={[SS.spaceBetween, { marginBottom:8 }]}>

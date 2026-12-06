@@ -268,7 +268,6 @@ export default function SettingsScreen() {
                   <Text style={{ fontSize:16, fontWeight:"700", color:lang===l.code?T.brand:T.text }}>{l.nativeLabel}</Text>
                   <Text style={{ fontSize:13, color:T.muted, marginTop:2 }}>{l.label}</Text>
                 </View>
-                {lang===l.code && <Text style={{ fontSize:20, color:T.brand }}>✓</Text>}
               </TouchableOpacity>
             ))}
           </View>

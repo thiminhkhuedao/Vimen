@@ -156,17 +156,15 @@ export function MetricCard({ label, value, sub, icon, accent = false }) {
           <Text style={{ fontSize: 24, fontWeight: "800", color: T.text, letterSpacing: -0.5 }}>{value}</Text>
           {sub && <Text style={{ fontSize: 12, color: T.muted, marginTop: 4 }}>{sub}</Text>}
         </View>
-        {icon && <Text style={{ fontSize: 20, opacity: 0.4 }}>{icon}</Text>}
       </View>
     </View>
   );
 }
 
 /* ── EmptyState ──────────────────────────────────────── */
-export function EmptyState({ icon = "📋", message, action }) {
+export function EmptyState({ message, action }) {
   return (
     <View style={{ alignItems: "center", paddingVertical: 48, paddingHorizontal: 24 }}>
-      <Text style={{ fontSize: 36, opacity: 0.4, marginBottom: 12 }}>{icon}</Text>
       <Text style={{ fontSize: 14, color: T.muted, textAlign: "center", marginBottom: action ? 16 : 0 }}>{message}</Text>
       {action}
     </View>
@@ -202,6 +200,7 @@ function useKeyboardHeight() {
 }
 
 export function Sheet({ visible, onClose, title, children, height = "75%" }) {
+  const { t } = useTranslation();
   const kb = useKeyboardHeight();
   const { height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -249,7 +248,7 @@ export function Sheet({ visible, onClose, title, children, height = "75%" }) {
           <View style={[SS.spaceBetween, { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: T.border }]}>
             <Text style={{ fontSize: 17, fontWeight: "700" }}>{title}</Text>
             <TouchableOpacity onPress={onClose}>
-              <Text style={{ fontSize: 24, color: T.hint, lineHeight: 28 }}>×</Text>
+              <Text style={{ fontSize: 14, fontWeight: "600", color: T.muted }}>{t("common.close")}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -310,7 +309,6 @@ export function InfoRow({ icon, value }) {
   if (!value) return null;
   return (
     <View style={[SS.row, { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: T.border, gap: 10 }]}>
-      <Text style={{ fontSize: 15 }}>{icon}</Text>
       <Text style={{ fontSize: 13, color: T.muted, flex: 1 }}>{value}</Text>
     </View>
   );
@@ -332,7 +330,6 @@ export function SelectPicker({ value, options, onChange }) {
         style={[SS.input, SS.spaceBetween]}
       >
         <Text style={{ fontSize: 15, color: value ? T.text : T.hint }}>{value || t("common.selectPlaceholder")}</Text>
-        <Text style={{ color: T.muted }}>▾</Text>
       </TouchableOpacity>
       <Sheet visible={open} onClose={() => setOpen(false)} title={t("common.selectOption")} height="70%">
         {isGrouped ? (
@@ -347,8 +344,7 @@ export function SelectPicker({ value, options, onChange }) {
                   onPress={() => { onChange(opt); setOpen(false); }}
                   style={[SS.spaceBetween, { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: T.border }]}
                 >
-                  <Text style={{ fontSize: 15, color: T.text }}>{opt}</Text>
-                  {value === opt && <Text style={{ color: T.brand, fontWeight: "700" }}>✓</Text>}
+                  <Text style={{ fontSize: 15, color: value === opt ? T.brand : T.text, fontWeight: value === opt ? "700" : "400" }}>{opt}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -360,8 +356,7 @@ export function SelectPicker({ value, options, onChange }) {
               onPress={() => { onChange(opt); setOpen(false); }}
               style={[SS.spaceBetween, { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: T.border }]}
             >
-              <Text style={{ fontSize: 15, color: T.text }}>{opt}</Text>
-              {value === opt && <Text style={{ color: T.brand, fontWeight: "700" }}>✓</Text>}
+              <Text style={{ fontSize: 15, color: value === opt ? T.brand : T.text, fontWeight: value === opt ? "700" : "400" }}>{opt}</Text>
             </TouchableOpacity>
           ))
         )}

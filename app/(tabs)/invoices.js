@@ -353,7 +353,7 @@ export default function InvoicesScreen() {
 
       {loadError && (
         <TouchableOpacity onPress={()=>load()} style={{ backgroundColor:T.redBg, marginHorizontal:16, marginTop:12, padding:12, borderRadius:10 }}>
-          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>⚠️ {t("invoices.loadErrorRetry")}</Text>
+          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>{t("invoices.loadErrorRetry")}</Text>
         </TouchableOpacity>
       )}
 
@@ -362,7 +362,7 @@ export default function InvoicesScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={T.brand}/>}
       >
         {filtered.length === 0
-          ? <EmptyState icon="🧾" message={t("invoices.noneYet")} action={<Btn size="sm" onPress={openAdd}>+ {t("invoices.createFirst")}</Btn>}/>
+          ? <EmptyState message={t("invoices.noneYet")} action={<Btn size="sm" onPress={openAdd}>{t("invoices.createFirst")}</Btn>}/>
           : filtered.map(inv => {
               const status = statusOf(inv);
               return (
@@ -407,25 +407,25 @@ export default function InvoicesScreen() {
             <View style={[SS.row, { marginTop: 20, gap: 8, flexWrap: "wrap" }]}>
               {detailInv.status === "unpaid" && (
                 <>
-                  <Btn size="sm" variant="success" onPress={() => handleMarkPaid(detailInv.id)} style={BTN_HALF}>✓ {t("invoices.markPaidShort")}</Btn>
-                  <Btn size="sm" onPress={() => handleSendEmail(detailInv)} style={BTN_HALF}>📧 {t("invoices.emailShort")}</Btn>
+                  <Btn size="sm" variant="success" onPress={() => handleMarkPaid(detailInv.id)} style={BTN_HALF}>{t("invoices.markPaidShort")}</Btn>
+                  <Btn size="sm" onPress={() => handleSendEmail(detailInv)} style={BTN_HALF}>{t("invoices.emailShort")}</Btn>
                 </>
               )}
               {detailInv.stripe_payment_link_url ? (
-                <Btn size="sm" variant="ghost" onPress={() => Linking.openURL(detailInv.stripe_payment_link_url)} style={BTN_HALF}>💳 {t("invoices.paymentLinkShort")}</Btn>
+                <Btn size="sm" variant="ghost" onPress={() => Linking.openURL(detailInv.stripe_payment_link_url)} style={BTN_HALF}>{t("invoices.paymentLinkShort")}</Btn>
               ) : detailInv.status === "unpaid" && (
                 <Btn size="sm" variant="ghost" onPress={showComingSoon} style={BTN_HALF}>
-                  💳 {t("payments.comingSoonBtn") || "Bientôt disponible"}
+                  {t("payments.comingSoonBtn") || "Bientôt disponible"}
                 </Btn>
               )}
               <Btn size="sm" variant="ghost" onPress={() => handleDownloadPdf(detailInv)} disabled={pdfBusy} style={BTN_HALF}>
-                📄 {pdfBusy ? L("Création…", "Creating…") : L("Télécharger le PDF", "Download PDF")}
+                {pdfBusy ? L("Création…", "Creating…") : L("Télécharger le PDF", "Download PDF")}
               </Btn>
               <Btn size="sm" variant="ghost" onPress={() => handleCopyBankDetails(detailInv)} style={BTN_FULL}>
-                🏦 {t("invoices.copyBankDetails") || "Copy bank details"}
+                {t("invoices.copyBankDetails") || "Copy bank details"}
               </Btn>
               <Btn size="sm" variant="danger" onPress={() => handleDelete(detailInv)} disabled={busy} style={BTN_FULL}>
-                🗑 {t("invoices.delete") || "Delete"}
+                {t("invoices.delete") || "Delete"}
               </Btn>
             </View>
           </>

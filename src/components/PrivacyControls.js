@@ -43,7 +43,7 @@ export default function PrivacyControls() {
     setExporting(true);
     try {
       const data = await callFunction("export-data");
-      const fileUri = `${FileSystem.documentDirectory}vimen-export-${Date.now()}.json`;
+      const fileUri = `${FileSystem.documentDirectory}Vimen-export-${Date.now()}.json`;
       await FileSystem.writeAsStringAsync(fileUri, JSON.stringify(data, null, 2));
 
       const canShare = await Sharing.isAvailableAsync();

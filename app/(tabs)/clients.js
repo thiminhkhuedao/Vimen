@@ -131,7 +131,7 @@ export default function ClientsScreen() {
       <View style={{ backgroundColor:T.surface, paddingTop:insets.top+8, paddingBottom:14, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
         <View style={[SS.spaceBetween, { marginBottom:12 }]}>
           <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("nav.clients")}</Text>
-          <Btn size="sm" onPress={openAdd}>+ {t("common.add")}</Btn>
+          <Btn size="sm" onPress={openAdd}>{t("common.add")}</Btn>
         </View>
         <TextInput
           style={{ backgroundColor:T.surface2, borderRadius:T.r.md, paddingHorizontal:14, paddingVertical:10, fontSize:14, color:T.text }}
@@ -142,7 +142,7 @@ export default function ClientsScreen() {
 
       {loadError && (
         <TouchableOpacity onPress={()=>load()} style={{ backgroundColor:T.redBg, marginHorizontal:16, marginTop:12, padding:12, borderRadius:10 }}>
-          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>⚠️ {t("clients.loadErrorRetry")}</Text>
+          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>{t("clients.loadErrorRetry")}</Text>
         </TouchableOpacity>
       )}
 
@@ -151,7 +151,7 @@ export default function ClientsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>load(true)} tintColor={T.brand}/>}
       >
         {filtered.length === 0
-          ? <EmptyState icon="👥" message={t("clients.noneYet")} action={<Btn size="sm" onPress={openAdd}>+ {t("clients.addFirst")}</Btn>}/>
+          ? <EmptyState message={t("clients.noneYet")} action={<Btn size="sm" onPress={openAdd}>{t("clients.addFirst")}</Btn>}/>
           : filtered.map((c, idx) => {
               const jobCount = jobs.filter(j=>(j.client_id??j.client?.id)===c.id).length;
               const revenue  = invoices.filter(i=>(i.client_id??i.client?.id)===c.id&&i.status==="paid").reduce((s,i)=>s+Number(i.amount),0);
@@ -188,9 +188,9 @@ export default function ClientsScreen() {
                 <Text style={{ fontSize:13, color:T.muted }}>{t("clients.jobsAndEarned",{count:clientJobs.length,earned:fmt(clientRevenue)})}</Text>
               </View>
             </View>
-            {[["✉️", selected.email],["📞", selected.phone],["📍", selected.address],["📝", selected.notes]].map(([icon,val])=>val?(
-              <View key={icon} style={[SS.row, { paddingVertical:8, borderBottomWidth:1, borderBottomColor:T.border, gap:10 }]}>
-                <Text>{icon}</Text><Text style={{ fontSize:13, color:T.muted, flex:1 }}>{val}</Text>
+            {[[t("clients.emailLabel"), selected.email],[t("clients.phoneLabel"), selected.phone],[t("clients.addressLabel"), selected.address],[t("clients.notesLabel"), selected.notes]].map(([label,val])=>val?(
+              <View key={label} style={[SS.row, { paddingVertical:8, borderBottomWidth:1, borderBottomColor:T.border, gap:10, alignItems:"flex-start" }]}>
+                <Text style={{ fontSize:12, fontWeight:"600", color:T.hint, width:84 }}>{label}</Text><Text style={{ fontSize:13, color:T.text, flex:1 }}>{val}</Text>
               </View>
             ):null)}
             <View style={[SS.row, { marginTop:16, gap:8 }]}>

@@ -19,7 +19,7 @@ export default {
     error: "Something went wrong",
     success: "Success",
     noData: "Nothing here yet",
-    viewAll: "View all →",
+    viewAll: "View all",
     share: "Share",
     copy: "Copy",
     copied: "Copied!",
@@ -37,12 +37,22 @@ export default {
     signOut: "Sign out",
     signIn: "Sign in",
     signUp: "Sign up",
-    next: "Next →"
+    next: "Next"
   },
   auth: {
+    backToSignIn: "Back to sign in",
+    forgotPasswordTitle: "Forgot your password?",
+    forgotPasswordSub: "Enter your email and we'll send you a code to reset your password.",
+    newPassword: "New password",
+    resetCodeLabel: "Verification code",
+    resetCodeSent: "We sent a 6-digit code to {{email}}.",
+    resetPasswordBtn: "Reset password",
+    resettingPassword: "Resetting…",
+    sendResetCode: "Send code",
+    sendingResetCode: "Sending code…",
     welcomeBack: "Welcome back",
     createAccount: "Create account",
-    signInSub: "Sign in to your vimen account",
+    signInSub: "Sign in to your Vimen account",
     signUpSub: "Start for free — no card needed",
     email: "Email address",
     password: "Password",
@@ -69,7 +79,7 @@ export default {
     feature5: "Automatic review requests",
     signInBtn: "Sign in",
     signInLink: "Sign in",
-    backToSignUp: "← Back to sign up",
+    backToSignUp: "Back to sign up",
     username: "Username",
     verifyIntro: "We sent a 6-digit code to {{email}}. Enter it below to verify your account.",
     agreePrefix: "I agree to the",
@@ -103,13 +113,14 @@ export default {
     continueBtn: "Continue"
   },
   nav: {
+    home: "Home",
     dashboard: "Dashboard",
     jobs: "Jobs",
     quotes: "Quotes",
     clients: "Clients",
     invoices: "Invoices",
     booking: "Booking",
-    payments: "vimen Pay",
+    payments: "Vimen Pay",
     marketplace: "Marketplace",
     reviews: "Reviews",
     referrals: "Referrals",
@@ -121,7 +132,7 @@ export default {
     account: "Account"
   },
   dashboard: {
-    greeting: "Good morning, {{name}} 👋",
+    greeting:"Good morning, {{name}}",
     earned: "Earned",
     outstanding: "Outstanding",
     upcoming: "Upcoming {{jobs}}",
@@ -130,17 +141,17 @@ export default {
     unpaid: "{{count}} unpaid",
     scheduled: "Scheduled",
     total: "Total",
-    newRequests: "🔔 {{count}} new {{type}}",
-    bookingLive: "Your booking page is live ✨",
+    newRequests:"{{count}} new {{type}}",
+    bookingLive:"Your booking page is live",
     recentActivity: "Recent activity",
     noUpcoming: "No upcoming {{jobs}}",
     noActivity: "No completed work yet",
     thereFallback: "there",
-    planPro: "Pro plan ⚡",
+    planPro:"Pro plan",
     planFree: "Free plan",
     requestSingular: "request",
     requestPlural: "requests",
-    invoicesLink: "Invoices →",
+    invoicesLink: "Invoices",
     noInvoiceLabel: "no invoice",
     loadErrorRetry: "Couldn't load your dashboard — tap to retry"
   },
@@ -149,7 +160,7 @@ export default {
     new: "+ New job",
     scheduled: "Scheduled ({{count}})",
     completed: "Completed ({{count}})",
-    markDone: "✓ Mark done",
+    markDone:"Mark done",
     noUpcoming: "No upcoming jobs",
     noCompleted: "No completed jobs yet",
     addFirst: "Add first job",
@@ -202,8 +213,8 @@ export default {
     archived: "Archived ({{count}})",
     noQuotes: "No quotes yet",
     create: "Create quote",
-    sign: "✍️ Sign",
-    convertToJob: "→ Convert to job",
+    sign:"Sign",
+    convertToJob: "Convert to job",
     client: "Client",
     title_: "Quote title",
     validUntil: "Valid until",
@@ -224,7 +235,7 @@ export default {
     other: "Other",
     signTitle: "Client e-signature",
     signSub: "By entering their name, the client confirms they accept this quote.",
-    signCta: "✍️ Sign & accept quote",
+    signCta:"Sign & accept quote",
     status: {
       draft: "Draft",
       sent: "Sent",
@@ -269,11 +280,11 @@ export default {
         clientTitleRequired: "Client and title required",
         failedCreate: "Failed to create quote",
         enterClientName: "Enter client name",
-        acceptedTitle: "✓ Quote accepted",
+        acceptedTitle:"Quote accepted",
         signedByMessage: "Signed by {{name}}",
         convertTitle: "Convert to job?",
         convertMessage: "This will create a new scheduled job from this quote.",
-        jobCreated: "✓ Job created",
+        jobCreated:"Job created",
         errorConverting: "Could not create the job. Please try again."
       }
     },
@@ -325,9 +336,9 @@ export default {
     all: "All",
     unpaid: "Unpaid",
     overdue: "Overdue",
-    markPaid: "✓ Mark paid",
-    email: "📧 Email",
-    paymentLink: "💳 Payment link",
+    markPaid:"Mark paid",
+    email:"Email",
+    paymentLink:"Payment link",
     billTo: "Bill to",
     noInvoices: "No invoices yet",
     createFirst: "Create first invoice",
@@ -347,7 +358,7 @@ export default {
     markPaidShort: "Mark paid",
     emailShort: "Email",
     paymentLinkShort: "Payment link",
-    emailedTitle: "✓ Invoice emailed",
+    emailedTitle:"Invoice emailed",
     emailedSentTo: "Sent to {{email}}",
     emailFailedTitle: "Email failed",
     createInvoiceButton: "Create invoice",
@@ -443,10 +454,10 @@ export default {
     accepted: "Accepted — {{count}}",
     declined: "Declined — {{count}}",
     noRequests: "No booking requests yet. Share your booking page to start receiving them.",
-    accept: "✓ Accept",
-    decline: "✕ Decline",
+    accept:"Accept",
+    decline:"Decline",
     received: "Received {{date}}",
-    openPreview: "👁 View your live booking page",
+    openPreview:"View your live booking page",
     opening: "Opening…",
     previewSub: "This opens your real, live booking page — the exact same page clients see when they tap your shared link. Nothing here is simulated.",
     slugLabel: "Booking page URL slug",
@@ -459,8 +470,8 @@ export default {
     noPayment: "No payment needed · Free quote",
     noPaymentProf: "No payment needed · Confidential",
     noPaymentBeauty: "No payment needed · Confirmed by message",
-    sendRequest: "Send booking request →",
-    sendConsult: "Send request →",
+    sendRequest: "Send booking request",
+    sendConsult: "Send request",
     requestTitle: "Request a booking",
     whichService: "Which service?",
     regarding: "What's this regarding?",
@@ -532,7 +543,7 @@ export default {
     },
     alerts: {
       updateFailed: "Failed to update",
-      saved: "Saved ✓",
+      saved:"Saved",
       previewFailedTitle: "Couldn't open preview",
       previewFailedMsg: "Check your connection and try again.",
       saveFailed: "Could not save. Try again."
@@ -555,9 +566,9 @@ export default {
     saveAvailability: "Save availability"
   },
   payments: {
-    title: "vimen Pay 💳",
+    title:"Vimen Pay",
     overview: {
-      activeBanner: "✓ vimen Pay active",
+      activeBanner:"Vimen Pay active",
       connected: "Connected",
       recentPayments: "Recent payments",
       noPayments: "No payments yet",
@@ -578,7 +589,7 @@ export default {
       twoDays: "2 days",
       paidOut: "Paid out",
       total: "Total",
-      autoTitle: "🏦 Automatic payouts",
+      autoTitle:"Automatic payouts",
       autoDescription: "Earnings are automatically paid out every 2 business days to your connected bank account.",
       empty: "No payouts yet",
       summary: "{{count}} transactions · ••••{{last4}}",
@@ -593,8 +604,8 @@ export default {
       feeRows: {
         stripeProcessing: "Stripe processing",
         stripeProcessingNote: "Standard UK rate",
-        vimenPay: "vimen Pay",
-        vimenPayNote: "Platform fee",
+        VimenPay: "Vimen Pay",
+        VimenPayNote: "Platform fee",
         total: "Total",
         totalNote: "On a €500 invoice = €17"
       },
@@ -617,10 +628,10 @@ export default {
     feeTitle: "Fee breakdown — example €550 invoice",
     invoiceAmount: "Invoice amount",
     stripeFee: "Stripe fee (1.4%+20p)",
-    vimenFee: "vimen Pay (2%)",
+    VimenFee: "Vimen Pay (2%)",
     youReceive: "You receive",
-    connected: "✓ vimen Pay active",
-    autoPayouts: "🏦 Automatic payouts",
+    connected:"Vimen Pay active",
+    autoPayouts:"Automatic payouts",
     autoPayoutsSub: "Earnings are automatically paid out every 2 business days to your connected bank account.",
     noPayouts: "No payouts yet",
     stripeConnect: "Stripe Connect",
@@ -649,7 +660,7 @@ export default {
       title: "Fee breakdown — example €550 invoice",
       invoiceAmount: "Invoice amount",
       stripeFee: "Stripe fee (1.4%+20p)",
-      vimenPayFee: "vimen Pay (2%)",
+      VimenPayFee: "Vimen Pay (2%)",
       youReceive: "You receive"
     },
     status: {
@@ -702,8 +713,8 @@ export default {
     yourEmail: "Your email *",
     description: "Description *",
     postTitle: "Title *",
-    postCta: "🚀 Post listing",
-    interested: "✋ I'm interested",
+    postCta:"Post listing",
+    interested:"I'm interested",
     allProfessions: "Any / not specified",
     typeDemand: "Demand",
     typeSale: "For sale",
@@ -716,7 +727,7 @@ export default {
     postRequiredFields: "Title, location and email required",
     postFailed: "Failed to post listing",
     nameEmailRequired: "Name and email required",
-    interestSentTitle: "✓ Interest sent!",
+    interestSentTitle:"Interest sent!",
     interestSentMessage: "The poster will be notified.",
     tabAll: "All",
     tabDemands: "Demands",
@@ -788,14 +799,14 @@ export default {
   reviews: {
     title: "Reviews",
     addManually: "+ Add",
-    request: "📱 Request",
+    request:"Request",
     averageRating: "{{rating}} average",
     verified: "Verified",
     onGoogle: "On Google",
     pending: "Pending",
     noReviews: "No reviews yet",
     requestFirst: "Request your first review",
-    connectGoogle: "🔍 Connect Google Business",
+    connectGoogle:"Connect Google Business",
     connectSub: "Let clients go straight to your Google profile",
     sendRequest: "Request a review",
     requestTitle: "Request a review",
@@ -807,7 +818,7 @@ export default {
     reviewBody: "Review",
     whatSaid: "What did they say?",
     addReview: "Add review",
-    pushGoogle: "🔍 Ask client to post to Google",
+    pushGoogle:"Ask client to post to Google",
     requestModal: {
       title: "Request a review",
       intro: "Pick a completed job, then share a ready-to-send message asking your client for a review, with a one-tap link to your Google page.",
@@ -828,9 +839,9 @@ export default {
     },
     toast: {
       selectCompletedJob: "Select a completed job",
-      requestSent: "Review request shared with {{name}} ✓",
+      requestSent:"Review request shared with {{name}}",
       nameRatingRequired: "Name and rating required",
-      reviewAdded: "Review added ✓",
+      reviewAdded:"Review added",
       markedPushedToGoogle: "Marked as pushed to Google"
     },
     fallback: {
@@ -873,7 +884,7 @@ export default {
         reviewPlaceholder: "What did they say?"
       },
       alerts: {
-        requestSentTitle: "✓ Review request sent",
+        requestSentTitle:"Review request sent",
         requestSentMessage: "Request shared with {{name}}",
         clientNameRequired: "Client name required"
       }
@@ -894,8 +905,8 @@ export default {
     active: "Active — {{count}}",
     expiring: "Expiring — {{count}}",
     expired: "Expired — {{count}}",
-    visibleNote: "✓ Active certs are visible on your public booking page",
-    expiryAlert: "⚠️ {{count}} cert(s) expiring soon",
+    visibleNote:"Active certs are visible on your public booking page",
+    expiryAlert:"{{count}} cert(s) expiring soon",
     noExpiry: "No expiry",
     certName: "Certificate name *",
     issuingBody: "Issuing body",
@@ -918,9 +929,9 @@ export default {
       expiring: "Expiring",
       expired: "Expired"
     },
-    expiringAlert: "⚠️ {{count}} certs expiring soon",
-    expiringAlert_one: "⚠️ {{count}} cert expiring soon",
-    expiringAlert_other: "⚠️ {{count}} certs expiring soon",
+    expiringAlert:"{{count}} certs expiring soon",
+    expiringAlert_one:"{{count}} cert expiring soon",
+    expiringAlert_other:"{{count}} certs expiring soon",
     sections: {
       active: "Active — {{count}}",
       active_one: "Active — {{count}}",
@@ -977,7 +988,7 @@ export default {
     referSomeoneBtn: "Refer someone",
     modal: {
       title: "Refer a tradesperson",
-      intro: "Know another electrician, plumber, or builder who'd benefit from vimen? When they sign up and complete their first job, you both get 2 months Pro free.",
+      intro: "Know another electrician, plumber, or builder who'd benefit from Vimen? When they sign up and complete their first job, you both get 2 months Pro free.",
       theirNameLabel: "Their name (optional)",
       theirEmailLabel: "Their email *",
       giftNote: "They'll get a personal invite from you with your referral link. When they activate their account, you both get 2 months Pro free.",
@@ -1007,8 +1018,8 @@ export default {
     monthsFree: "Months free",
     totalSent: "Total sent",
     myLink: "Your referral link",
-    shareLink: "📤 Share link",
-    sendInvite: "✉️ Send invite",
+    shareLink:"Share link",
+    sendInvite:"Send invite",
     howItWorks: "How it works",
     yourReferrals: "Your referrals ({{count}})",
     noReferrals: "No referrals yet",
@@ -1019,7 +1030,7 @@ export default {
     reward: "+{{months}}mo Pro",
     sending: "Sending…",
     sendCta: "Send referral invite",
-    linkSub: "Share this with any tradesperson you know. When they complete their first job on vimen, you both get {{months}} months Pro free.",
+    linkSub: "Share this with any tradesperson you know. When they complete their first job on Vimen, you both get {{months}} months Pro free.",
     status: {
       pending: "Pending",
       signed_up: "Signed up",
@@ -1034,7 +1045,7 @@ export default {
       },
       linkCard: {
         title: "Your referral link",
-        bodyPrefix: "Share this with any tradesperson you know. When they complete their first job on vimen, you both get ",
+        bodyPrefix: "Share this with any tradesperson you know. When they complete their first job on Vimen, you both get ",
         boldPhrase: "2 months Pro free",
         bodySuffix: ".",
         shareLinkBtn: "Share link",
@@ -1052,7 +1063,7 @@ export default {
         },
         step3: {
           title: "They complete a job",
-          desc: "After their first job on vimen, the referral qualifies."
+          desc: "After their first job on Vimen, the referral qualifies."
         },
         step4: {
           title: "You both get 2 months Pro free",
@@ -1076,9 +1087,9 @@ export default {
       alerts: {
         emailRequired: "Email required",
         failedToSend: "Failed to send referral",
-        sentTitle: "✓ Referral sent!",
+        sentTitle:"Referral sent!",
         sentMessage: "Invite sent to {{email}}",
-        shareMessage: "I've been using vimen to run my trade business — dead simple for quoting, invoicing and getting paid. Sign up free: {{url}}"
+        shareMessage: "I've been using Vimen to run my trade business — dead simple for quoting, invoicing and getting paid. Sign up free: {{url}}"
       }
     },
     savedOpeningMail: "Saved! Opening your mail app to complete delivery..."
@@ -1120,12 +1131,12 @@ export default {
     notifications: "Alerts",
     plan: {
       current: "Current plan",
-      pro: "⚡ Pro",
+      pro:"Pro",
       free: "Free",
       mostPopular: "MOST POPULAR",
-      upgrade: "Upgrade to Pro →",
+      upgrade: "Upgrade to Pro",
       downgrade: "Downgrade",
-      currentPlanLabel: "✓ Current plan",
+      currentPlanLabel:"Current plan",
       comingSoonTitle: "Coming soon",
       comingSoonMsg: "Stripe billing will open here.",
       signOut: "Sign out",
@@ -1183,9 +1194,9 @@ export default {
     notifOverdue: "Overdue invoice reminders",
     savePreferences: "Save preferences",
     currentPlan: "Current plan",
-    upgrade: "Upgrade to Pro →",
+    upgrade: "Upgrade to Pro",
     downgrade: "Downgrade",
-    currentPlanBadge: "✓ Current plan",
+    currentPlanBadge:"Current plan",
     mostPopular: "MOST POPULAR",
     signOutConfirm: "Sign out?",
     languageTitle: "Language / Langue",
@@ -1216,7 +1227,7 @@ export default {
     },
     alerts: {
       saveFailed: "Failed to save",
-      saved: "✓ Saved"
+      saved:"Saved"
     },
     vertical: {
       remove: "Remove",
@@ -1226,7 +1237,7 @@ export default {
   more: {
     title: "More",
     plan: {
-      pro: "⚡ Pro",
+      pro:"Pro",
       free: "Free"
     },
     sections: {
@@ -1241,7 +1252,7 @@ export default {
         desc: "Create quotes, get client sign-off"
       },
       payments: {
-        label: "vimen Pay",
+        label: "Vimen Pay",
         desc: "Payments, transactions, payouts"
       },
       marketplace: {
@@ -1277,7 +1288,7 @@ export default {
     }
   },
   actions: {
-    loading: "Chargement...",
-    save: "Enregistrer"
+    loading: "Loading...",
+    save: "Save"
   }
 };

@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { useProfile } from "../../src/hooks/useProfile";
 import { getJobs, getInvoices, getClients, getBookingRequests } from "../../src/lib/db";
 import { withTimeout } from "../../src/lib/withTimeout";
-import { getVerticalForProfession, getTerms } from "../../src/lib/professions";
+import { getTerms } from "../../src/lib/professions";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 import { Avatar, Spinner, EmptyState } from "../../src/components/UI";
 import { T, SS, fmt, fmtDate } from "../../src/styles/tokens";
@@ -69,7 +69,6 @@ export default function DashboardScreen() {
 
   if (profileLoading || (loading && !refreshing)) return <Spinner/>;
 
-  const vertical  = getVerticalForProfession(profile?.trade);
   const terms     = getTerms(profile?.trade);
   const firstName = (profile?.name || t("dashboard.thereFallback")).split(" ")[0];
 
@@ -93,7 +92,7 @@ export default function DashboardScreen() {
 
       {loadError && (
         <TouchableOpacity onPress={()=>load()} style={{ backgroundColor:T.redBg, marginHorizontal:16, marginTop:insets.top+8, padding:12, borderRadius:10 }}>
-          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>⚠️ {t("dashboard.loadErrorRetry")}</Text>
+          <Text style={{ color:T.red, fontSize:13, fontWeight:"600" }}>{t("dashboard.loadErrorRetry")}</Text>
         </TouchableOpacity>
       )}
 
@@ -107,7 +106,7 @@ export default function DashboardScreen() {
           <View>
             <Text style={{ fontSize:26, fontWeight:"900", color:T.text, letterSpacing:-0.8 }}>{t("dashboard.greeting", { name: firstName })}</Text>
             <Text style={{ fontSize:13, color:T.muted, marginTop:4 }}>
-              {vertical.icon} {profile?.trade || "—"}
+              {profile?.trade || "—"}
             </Text>
           </View>
           <TouchableOpacity onPress={() => router.push("/(tabs)/settings")}>
@@ -125,7 +124,6 @@ export default function DashboardScreen() {
               </Text>
               <Text style={{ fontSize:12, color:T.muted, marginTop:2 }} numberOfLines={1}>{pending.map(b=>b.customer_name).join(", ")}</Text>
             </View>
-            <Text style={{ color:T.brand, fontSize:20 }}>›</Text>
           </TouchableOpacity>
         )}
 
@@ -144,7 +142,7 @@ export default function DashboardScreen() {
         {/* Upcoming jobs/appointments */}
         <SectionCard title={t("dashboard.upcoming", { jobs: bookingPlural })} action={t("common.viewAll")} onPress={() => router.push("/(tabs)/jobs")}>
           {upcoming.length === 0
-            ? <EmptyState icon="📋" message={t("dashboard.noUpcoming", { jobs: bookingPlural })}/>
+            ? <EmptyState message={t("dashboard.noUpcoming", { jobs: bookingPlural })}/>
             : upcoming.slice(0,3).map(j => {
                 const cl = getClient(j);
                 const d  = j.date ? new Date(j.date) : null;
@@ -168,15 +166,12 @@ export default function DashboardScreen() {
         {/* Recent activity */}
         <SectionCard title={t("dashboard.recentActivity")} action={t("dashboard.invoicesLink")} onPress={() => router.push("/(tabs)/invoices")}>
           {completed.length === 0
-            ? <EmptyState icon="✅" message={t("dashboard.noActivity")}/>
+            ? <EmptyState message={t("dashboard.noActivity")}/>
             : completed.slice(0,3).map(j => {
                 const cl  = getClient(j);
                 const inv = invoices.find(i=>i.job_id===j.id);
                 return (
                   <View key={j.id} style={{ flexDirection:"row", alignItems:"center", paddingVertical:12, borderBottomWidth:1, borderBottomColor:T.border }}>
-                    <View style={{ width:36, height:36, borderRadius:18, backgroundColor:T.greenBg, alignItems:"center", justifyContent:"center", marginRight:12 }}>
-                      <Text style={{ fontSize:16 }}>✓</Text>
-                    </View>
                     <View style={{ flex:1 }}>
                       <Text style={{ fontSize:14, fontWeight:"600" }} numberOfLines={1}>{j.title}</Text>
                       <Text style={{ fontSize:12, color:T.muted, marginTop:1 }}>{cl?.name ?? "—"} · {fmtDate(j.date)}</Text>
@@ -192,10 +187,10 @@ export default function DashboardScreen() {
 
         {/* Booking page banner */}
         <TouchableOpacity onPress={() => router.push("/(screens)/booking")}
-          style={{ marginHorizontal:16, marginBottom:16, backgroundColor:"#0F0E0D", borderRadius:16, padding:20, flexDirection:"row", alignItems:"center", justifyContent:"space-between" }}>
+          style={{ marginHorizontal:16, marginBottom:16, backgroundColor:T.surface, borderRadius:16, borderWidth:1, borderColor:T.border, padding:18, flexDirection:"row", alignItems:"center", justifyContent:"space-between", shadowColor:"#000", shadowOpacity:0.04, shadowRadius:4, elevation:2 }}>
           <View style={{ flex:1 }}>
-            <Text style={{ fontWeight:"800", color:"#fff", fontSize:15, marginBottom:4 }}>{t("dashboard.bookingLive")}</Text>
-            <Text style={{ fontSize:12, color:"rgba(255,255,255,0.4)" }} numberOfLines={1}>vimen.app/b/{profile?.booking_slug || "yourname"}</Text>
+            <Text style={{ fontWeight:"800", color:T.text, fontSize:15, marginBottom:4 }}>{t("dashboard.bookingLive")}</Text>
+            <Text style={{ fontSize:12, color:T.muted }} numberOfLines={1}>vimen.app/b/{profile?.booking_slug || "yourname"}</Text>
           </View>
           <TouchableOpacity onPress={shareBookingPage} style={{ backgroundColor:T.brand, borderRadius:10, paddingHorizontal:16, paddingVertical:10, marginLeft:12 }}>
             <Text style={{ color:"#fff", fontWeight:"700", fontSize:13 }}>{t("common.share")}</Text>

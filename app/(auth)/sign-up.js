@@ -89,7 +89,6 @@ export default function SignUpScreen() {
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ fontSize: 32, textAlign: "center", marginBottom: 16 }}>📬</Text>
           <Text style={{ fontSize: 20, fontWeight: "800", textAlign: "center", marginBottom: 8 }}>{t("auth.verifyEmail")}</Text>
           <Text style={{ fontSize: 14, color: T.muted, textAlign: "center", marginBottom: 28, lineHeight: 20 }}>
             {t("auth.verifyIntro", { email })}
@@ -121,7 +120,7 @@ export default function SignUpScreen() {
             }}
           >
             <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-              {loading ? t("auth.verifying") : t("auth.verifyEmail2") + " →"}
+              {loading ? t("auth.verifying") : t("auth.verifyEmail2")}
             </Text>
           </TouchableOpacity>
 
@@ -136,7 +135,7 @@ export default function SignUpScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
-        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>⚡ vimen</Text>
+        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>Vimen</Text>
         <Text style={{ fontSize: 22, fontWeight: "800", color: T.text, marginBottom: 6 }}>{t("auth.createAccount")}</Text>
         <Text style={{ fontSize: 14, color: T.muted, marginBottom: 24 }}>{t("auth.signUpSub")}</Text>
 
@@ -199,7 +198,7 @@ export default function SignUpScreen() {
           }}
         >
           <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-            {loading ? t("auth.creatingAccount") : t("auth.createAccount") + " →"}
+            {loading ? t("auth.creatingAccount") : t("auth.createAccount")}
           </Text>
         </TouchableOpacity>
 

@@ -1,14 +1,6 @@
 // app/(tabs)/marketplace.js
 //
-// Parité avec MarketplacePage.jsx (web) : recherche, filtre métier, filtre
-// urgent, 4 types (demand/sale/recruitment/materials), pagination, vue
-// "Mes annonces" avec suppression, barre de stats, formulaire de
-// publication multi-étapes avec champs spécifiques par type.
-//
-// NON inclus pour l'instant : upload de photos sur les annonces matériaux
-// (web permet jusqu'à 3 photos) — nécessite expo-image-picker + un flow
-// d'upload vers Supabase Storage qu'on n'a pas encore vérifié côté mobile.
-// À faire dans un second temps si besoin.
+// Parité avec MarketplacePage.jsx (web) 
 
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
@@ -26,7 +18,7 @@ import {
   SelectPicker, Toggle, MetricCard, ConfirmSheet,
 } from "../../src/components/UI";
 import { T, SS, fmt } from "../../src/styles/tokens";
-import { VERTICALS, getVerticalForProfession } from "../../src/lib/professions";
+import { VERTICALS } from "../../src/lib/professions";
 
 const PAGE_SIZE = 24;
 const MATERIAL_CATEGORIES = ["Electrical", "Plumbing", "General", "Safety", "Tools", "Other"];
@@ -34,12 +26,12 @@ const MATERIAL_CONDITIONS = ["New", "Like new", "Used", "For parts"];
 
 const PROFESSION_GROUPS = Object.values(VERTICALS)
   .filter(v => v.id !== "other")
-  .map(v => ({ label: `${v.icon}  ${v.label}`, options: v.professions }))
+  .map(v => ({ label: v.label, options: v.professions }))
   .concat([{ label: "Other", options: ["Other"] }]);
 
 export default function MarketplaceScreen() {
   const insets      = useSafeAreaInsets();
-  const { t }       = useTranslation();
+  const { t, lang }       = useTranslation();
   const { profile } = useProfile();
   const { getToken } = useAuth();
 
@@ -68,10 +60,10 @@ export default function MarketplaceScreen() {
   const [error, setError] = useState(null);
 
   const TYPE_META = {
-    demand:      { icon: "🛒", label: t("marketplace.typeDemand"),      color: T.blueBg,  text: T.blue  },
-    sale:        { icon: "🏪", label: t("marketplace.typeSale"),        color: T.amberBg, text: T.amber },
-    recruitment: { icon: "👷", label: t("marketplace.typeRecruitment"), color: T.greenBg, text: T.green },
-    materials:   { icon: "🧰", label: t("marketplace.typeMaterials") || "Materials", color: T.purpleBg ?? T.surface2, text: T.purple ?? T.text },
+    demand:      { label: t("marketplace.typeDemand"),      color: T.blueBg,  text: T.blue  },
+    sale:        { label: t("marketplace.typeSale"),        color: T.amberBg, text: T.amber },
+    recruitment: { label: t("marketplace.typeRecruitment"), color: T.greenBg, text: T.green },
+    materials:   { label: t("marketplace.typeMaterials") || "Materials", color: T.purpleBg ?? T.surface2, text: T.purple ?? T.text },
   };
 
   function timeAgo(d) {
@@ -265,7 +257,7 @@ export default function MarketplaceScreen() {
                 />
               </View>
               <View style={[SS.row, { gap: 6 }]}>
-                <Text style={{ fontSize: 12, color: T.muted }}>🔥 {t("marketplace.urgent")}</Text>
+                <Text style={{ fontSize: 12, color: T.muted }}>{t("marketplace.urgent")}</Text>
                 <Toggle value={filterUrgent} onValueChange={setFilterUrgent} />
               </View>
             </View>
@@ -296,7 +288,6 @@ export default function MarketplaceScreen() {
           <Spinner />
         ) : activeList.length === 0 ? (
           <EmptyState
-            icon="🗂️"
             message={view === "browse" ? t("marketplace.noneYet") : (t("marketplace.noneMine") || "You haven't posted anything yet.")}
             action={<Btn size="sm" onPress={() => setPostOpen(true)}>{t("marketplace.postFirst")}</Btn>}
           />
@@ -308,20 +299,20 @@ export default function MarketplaceScreen() {
                 <Card style={{ marginBottom: 10 }}>
                   <View style={[SS.row, { marginBottom: 8, gap: 6 }]}>
                     <View style={{ backgroundColor: meta.color, borderRadius: T.r.full, paddingHorizontal: 10, paddingVertical: 3 }}>
-                      <Text style={{ fontSize: 12, fontWeight: "700", color: meta.text }}>{meta.icon} {meta.label}</Text>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: meta.text }}>{meta.label}</Text>
                     </View>
-                    {l.urgent && <Badge color="red">🔥 {t("marketplace.urgent")}</Badge>}
+                    {l.urgent && <Badge color="red">{t("marketplace.urgent")}</Badge>}
                     {l.status === "closed" && <Badge color="gray">{t("marketplace.closed") || "Closed"}</Badge>}
                     <Text style={{ fontSize: 11, color: T.hint, marginLeft: "auto" }}>{timeAgo(l.created_at)}</Text>
                   </View>
                   <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 4 }} numberOfLines={2}>{l.title}</Text>
                   <Text style={{ fontSize: 13, color: T.muted, marginBottom: 10 }} numberOfLines={2}>{l.description}</Text>
                   <View style={[SS.row, { gap: 8, flexWrap: "wrap" }]}>
-                    {l.trade && <Text style={{ fontSize: 12, color: T.muted }}>{getVerticalForProfession(l.trade).icon} {l.trade}</Text>}
-                    {l.location && <Text style={{ fontSize: 12, color: T.muted }}>📍 {l.location}</Text>}
+                    {l.trade && <Text style={{ fontSize: 12, color: T.muted }}>{l.trade}</Text>}
+                    {l.location && <Text style={{ fontSize: 12, color: T.muted }}>{l.location}</Text>}
                     {l.budget && <Text style={{ fontSize: 13, fontWeight: "700", color: T.brand, marginLeft: "auto" }}>{fmt(l.budget)}</Text>}
                     {l.salary_range && <Text style={{ fontSize: 13, fontWeight: "700", color: T.brand, marginLeft: "auto" }}>{l.salary_range}</Text>}
-                    {l.views != null && <Text style={{ fontSize: 11, color: T.hint }}>👁 {l.views}</Text>}
+                    {l.views != null && <Text style={{ fontSize: 11, color: T.hint }}>{l.views} {lang === "fr" ? "vues" : "views"}</Text>}
                   </View>
                   {view === "mine" && (
                     <View style={[SS.row, { gap: 8, marginTop: 12 }]}>
@@ -352,13 +343,13 @@ export default function MarketplaceScreen() {
       </ScrollView>
 
       {/* Listing detail sheet */}
-      <Sheet visible={!!detail && !interestOpen} onClose={() => setDetail(null)} title={TYPE_META[detail?.type]?.icon + " " + (TYPE_META[detail?.type]?.label ?? "")} height="85%">
+      <Sheet visible={!!detail && !interestOpen} onClose={() => setDetail(null)} title={TYPE_META[detail?.type]?.label ?? ""} height="85%">
         {detail && (
           <>
             <Text style={{ fontSize: 18, fontWeight: "800", marginBottom: 8, letterSpacing: -0.3 }}>{detail.title}</Text>
             <View style={[SS.row, { gap: 10, marginBottom: 14, flexWrap: "wrap" }]}>
-              {detail.trade    && <Text style={{ fontSize: 12, color: T.muted }}>{getVerticalForProfession(detail.trade).icon} {detail.trade}</Text>}
-              {detail.location && <Text style={{ fontSize: 12, color: T.muted }}>📍 {detail.location}</Text>}
+              {detail.trade    && <Text style={{ fontSize: 12, color: T.muted }}>{detail.trade}</Text>}
+              {detail.location && <Text style={{ fontSize: 12, color: T.muted }}>{detail.location}</Text>}
             </View>
             <Text style={{ fontSize: 14, color: T.muted, lineHeight: 22, marginBottom: 16 }}>{detail.description}</Text>
             {detail.budget         && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.budgetLabel")}</Text><Text style={{ fontWeight: "700", fontSize: 15, color: T.brand }}>{fmt(detail.budget)}</Text></View>}
@@ -370,7 +361,7 @@ export default function MarketplaceScreen() {
             {detail.quantity       && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.quantityLabel") || "Quantity"}</Text><Text style={{ fontWeight: "600" }}>{detail.quantity}</Text></View>}
             <View style={{ marginTop: 20 }}>
               <Btn fullWidth onPress={() => { setIntForm({ name: profile?.name ?? "", email: profile?.email ?? "", phone: profile?.phone ?? "", message: "" }); setInterestOpen(true); }}>
-                ✋ {t("marketplace.imInterested")}
+                {t("marketplace.imInterested")}
               </Btn>
             </View>
           </>
@@ -398,12 +389,11 @@ export default function MarketplaceScreen() {
                   borderColor: postType === id ? T.brand : T.border,
                   backgroundColor: postType === id ? T.brandLight : T.surface,
                 }}>
-                  <Text style={{ fontSize: 22 }}>{meta.icon}</Text>
                   <Text style={{ fontSize: 12, fontWeight: "700", marginTop: 6, color: postType === id ? T.brand : T.muted }}>{meta.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <Btn fullWidth onPress={() => setPostStep(2)}>{t("common.next") || "Next →"}</Btn>
+            <Btn fullWidth onPress={() => setPostStep(2)}>{t("common.next") || "Next"}</Btn>
           </>
         )}
 
@@ -460,13 +450,13 @@ export default function MarketplaceScreen() {
             )}
 
             <View style={[SS.row, { gap: 6, marginVertical: 12, alignItems: "center" }]}>
-              <Text style={{ fontSize: 13, color: T.muted }}>🔥 {t("marketplace.markUrgent") || "Mark as urgent"}</Text>
+              <Text style={{ fontSize: 13, color: T.muted }}>{t("marketplace.markUrgent") || "Mark as urgent"}</Text>
               <Toggle value={!!postForm.urgent} onValueChange={v => setPostForm(p => ({ ...p, urgent: v }))} />
             </View>
 
             <View style={[SS.row, { gap: 10 }]}>
-              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(1)}>{t("common.back") || "← Back"}</Btn>
-              <Btn style={{ flex: 1 }} onPress={() => setPostStep(3)}>{t("common.next") || "Next →"}</Btn>
+              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(1)}>{t("common.back") || "Back"}</Btn>
+              <Btn style={{ flex: 1 }} onPress={() => setPostStep(3)}>{t("common.next") || "Next"}</Btn>
             </View>
           </>
         )}
@@ -480,9 +470,9 @@ export default function MarketplaceScreen() {
               <SelectPicker value={postForm.contact_method ?? "both"} options={["both", "email", "phone"]} onChange={v => setPostForm(p => ({ ...p, contact_method: v }))} />
             </Field>
             <View style={[SS.row, { gap: 10, marginTop: 8 }]}>
-              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(2)}>{t("common.back") || "← Back"}</Btn>
+              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(2)}>{t("common.back") || "Back"}</Btn>
               <Btn style={{ flex: 1 }} onPress={handlePost} disabled={saving}>
-                {saving ? t("marketplace.posting") : `🚀 ${t("marketplace.postListingButton")}`}
+                {saving ? t("marketplace.posting") : t("marketplace.postListingButton")}
               </Btn>
             </View>
           </>

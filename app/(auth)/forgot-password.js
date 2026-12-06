@@ -1,9 +1,5 @@
 // app/(auth)/forgot-password.js
-//
-// Flux de réinitialisation de mot de passe Clerk, en deux étapes :
-//   1. L'utilisateur saisit son email -> Clerk envoie un code par email
-//   2. L'utilisateur saisit le code + un nouveau mot de passe -> Clerk
-//      valide et connecte automatiquement la session si tout est correct.
+
 
 import { useState } from "react";
 import {
@@ -74,7 +70,6 @@ export default function ForgotPasswordScreen() {
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ fontSize: 32, textAlign: "center", marginBottom: 16 }}>📬</Text>
           <Text style={{ fontSize: 20, fontWeight: "800", textAlign: "center", marginBottom: 8 }}>{t("auth.verifyEmail")}</Text>
           <Text style={{ fontSize: 14, color: T.muted, textAlign: "center", marginBottom: 28, lineHeight: 20 }}>
             {t("auth.resetCodeSent", { email })}
@@ -117,7 +112,7 @@ export default function ForgotPasswordScreen() {
             }}
           >
             <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-              {loading ? t("auth.resettingPassword") : `${t("auth.resetPasswordBtn")} →`}
+              {loading ? t("auth.resettingPassword") : t("auth.resetPasswordBtn")}
             </Text>
           </TouchableOpacity>
 
@@ -132,7 +127,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
-        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>⚡ vimen</Text>
+        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>Vimen</Text>
         <Text style={{ fontSize: 22, fontWeight: "800", color: T.text, marginBottom: 6 }}>{t("auth.forgotPasswordTitle")}</Text>
         <Text style={{ fontSize: 14, color: T.muted, marginBottom: 28 }}>{t("auth.forgotPasswordSub")}</Text>
 
@@ -164,7 +159,7 @@ export default function ForgotPasswordScreen() {
           }}
         >
           <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-            {loading ? t("auth.sendingResetCode") : `${t("auth.sendResetCode")} →`}
+            {loading ? t("auth.sendingResetCode") : t("auth.sendResetCode")}
           </Text>
         </TouchableOpacity>
 

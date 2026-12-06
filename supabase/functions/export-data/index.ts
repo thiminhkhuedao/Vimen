@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
       headers: {
         ...corsHeaders(req),
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="vimen-export-${pid}.json"`,
+        "Content-Disposition": `attachment; filename="Vimen-export-${pid}.json"`,
       },
     });
   } catch (err) {

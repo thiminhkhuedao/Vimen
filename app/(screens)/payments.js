@@ -116,7 +116,7 @@ export default function PaymentsScreen() {
     setIsLoading(true);
     setPageError(null);
     try {
-      const { data, error } = await getStripeConnectUrl(profile?.id, "vimen://payments?tab=connect");
+      const { data, error } = await getStripeConnectUrl(profile?.id, "Vimen://payments?tab=connect");
       if (error || !data?.url) throw new Error(error?.message || "URL Stripe manquante");
       await Linking.openURL(data.url);
     } catch {
@@ -231,7 +231,7 @@ export default function PaymentsScreen() {
             <Card>
               <Text style={[{ fontSize:15, fontWeight:"700", marginBottom:12 }]}>{t("payments.overview.recentPayments")}</Text>
               {completed.length===0
-                ? <EmptyState icon="💳" message={t("payments.overview.noPayments")}/>
+                ? <EmptyState message={t("payments.overview.noPayments")}/>
                 : completed.slice(0,5).map(tx=>(
                     <View key={tx.id} style={[SS.spaceBetween, { paddingVertical:10, borderBottomWidth:1, borderBottomColor:T.border }]}>
                       <View style={{ flex:1 }}>
@@ -264,7 +264,7 @@ export default function PaymentsScreen() {
               </View>
             </View>
             {transactions.length===0
-              ? <EmptyState icon="💳" message={t("payments.transactions.empty")}/>
+              ? <EmptyState message={t("payments.transactions.empty")}/>
               : transactions.map(tx=>(
                   <TouchableOpacity key={tx.id} onLongPress={() => handleCopyId(tx.id)} activeOpacity={0.85}>
                     <Card style={{ marginBottom:8 }}>
@@ -300,7 +300,7 @@ export default function PaymentsScreen() {
               <Text style={{ fontSize:13, color:T.muted, lineHeight:20 }}>{t("payments.payouts.autoDescription")}</Text>
             </Card>
             {payouts.length===0
-              ? <EmptyState icon="🏦" message={t("payments.payouts.empty")}/>
+              ? <EmptyState message={t("payments.payouts.empty")}/>
               : payouts.map(p=>(
                   <Card key={p.id} style={{ marginBottom:8 }}>
                     <View style={SS.spaceBetween}>
@@ -324,9 +324,6 @@ export default function PaymentsScreen() {
           <>
             <Card>
               <View style={[SS.row, { gap:14, marginBottom:16 }]}>
-                <View style={{ width:48, height:48, borderRadius:T.r.md, backgroundColor:"#635BFF", alignItems:"center", justifyContent:"center" }}>
-                  <Text style={{ fontSize:24 }}>💳</Text>
-                </View>
                 <View style={{ flex:1 }}>
                   <Text style={{ fontSize:15, fontWeight:"700" }}>{t("payments.connect.stripeConnect")}</Text>
                   <Text style={{ fontSize:13, color:T.muted, marginTop:2 }}>
