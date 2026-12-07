@@ -11,6 +11,7 @@ import { useSignIn } from "@clerk/clerk-expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T } from "../../src/styles/tokens";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
+import LanguageSwitch from "../../src/components/LanguageSwitch";
 
 export default function ForgotPasswordScreen() {
   const insets = useSafeAreaInsets();
@@ -69,6 +70,7 @@ export default function ForgotPasswordScreen() {
   if (step === "reset") {
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <LanguageSwitch style={{ position: "absolute", top: insets.top + 8, right: 16, zIndex: 10 }} />
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
           <Text style={{ fontSize: 20, fontWeight: "800", textAlign: "center", marginBottom: 8 }}>{t("auth.verifyEmail")}</Text>
           <Text style={{ fontSize: 14, color: T.muted, textAlign: "center", marginBottom: 28, lineHeight: 20 }}>
@@ -126,8 +128,9 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: T.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <LanguageSwitch style={{ position: "absolute", top: insets.top + 8, right: 16, zIndex: 10 }} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 40 }} keyboardShouldPersistTaps="handled">
-        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>Vimen</Text>
+        <Text style={{ fontSize: 28, fontWeight: "900", color: T.brand, marginBottom: 6, letterSpacing: -0.5 }}>vimen</Text>
         <Text style={{ fontSize: 22, fontWeight: "800", color: T.text, marginBottom: 6 }}>{t("auth.forgotPasswordTitle")}</Text>
         <Text style={{ fontSize: 14, color: T.muted, marginBottom: 28 }}>{t("auth.forgotPasswordSub")}</Text>
 

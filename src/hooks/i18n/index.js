@@ -1,5 +1,6 @@
-// src/i18n/index.js
+// src/hooks/i18n/index.js 
 
+import { Platform, NativeModules } from "react-native";
 import en from "./en.js";
 import fr from "./fr.js";
 
@@ -10,21 +11,20 @@ const STORAGE_KEY  = "Vimen_language";
 
 let _current = FALLBACK;
 
-// Web gets a working storage adapter automatically. On React Native this
-// stays null until the host app calls configureStorage().
+// Web gets a working storage adapter automatically. 
 let _storage = (typeof localStorage !== "undefined")
   ? { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
   : null;
 
-// Detect initial language from:
-//   1. Stored preference (web only, synchronously — localStorage)
-//   2. Browser/OS locale
-//   3. Fallback to "en"
-// On React Native, step 1 is skipped here (AsyncStorage is async, so it
-// can't be read synchronously at module load) — see configureStorage().
-// React Native n'a pas navigator.language : sur un téléphone, la langue par
-// défaut restait donc toujours "en". On lit la langue de l'appareil via Intl.
+
 function deviceLocale() {
+  try {
+    const settings = NativeModules.SettingsManager?.settings;
+    const native = Platform.OS === "ios"
+      ? (settings?.AppleLanguages?.[0] || settings?.AppleLocale)
+      : NativeModules.I18nManager?.localeIdentifier;
+    if (native) return String(native).replace("_", "-");
+  } catch { /* on retombe sur Intl */ }
   try { return Intl.DateTimeFormat().resolvedOptions().locale || null; } catch { return null; }
 }
 
@@ -64,22 +64,11 @@ export function setLanguage(lang) {
   _current = lang;
   try {
     const result = _storage?.setItem(STORAGE_KEY, lang);
-    // AsyncStorage's setItem returns a promise — don't let a rejection
-    // (e.g. storage full) surface as an unhandled rejection.
     if (result && typeof result.catch === "function") result.catch(() => {});
   } catch { /* SSR or storage blocked */ }
 }
 
-/**
- * Plug in a storage adapter for platforms without localStorage (React
- * Native). Call once at app startup, e.g. with AsyncStorage directly —
- * its {getItem, setItem} shape already matches what this module expects.
- *
- * Also immediately (asynchronously) checks the adapter for a previously
- * saved language and, if found and different from the current guess,
- * applies it and notifies every useTranslation() consumer so the UI
- * updates without needing a manual refresh.
- */
+
 export function configureStorage(adapter) {
   _storage = adapter;
   return loadPersistedLanguage();
@@ -107,17 +96,10 @@ export const LANGUAGES = [
 /**
  * Translate a dot-notation key with optional interpolation.
  *
- * @param {string} key     - e.g. "common.save", "dashboard.greeting"
- * @param {object} [vars]  - e.g. { name: "Jake", count: 3 }
- * @returns {string}       - Translated string, falls back to English,
- *                           then to the key itself if not found.
+ * @param {string} key     
+ * @param {object} [vars]  
+ * @returns {string}       
  *
- * Interpolation syntax: both {varName} and {{varName}} are supported —
- * the translation files mix both conventions, so the engine accepts
- * either rather than requiring one specific style.
- * e.g. t("dashboard.greeting", { name: "Jake" })
- *   → "Good morning, Jake 👋" (en)
- *   → "Bonjour, Jake 👋"      (fr)
  */
 export function t(key, vars) {
   const result = lookup(_current, key) ?? lookup(FALLBACK, key) ?? key;
@@ -125,9 +107,7 @@ export function t(key, vars) {
 }
 
 /**
- * Pluralization helper. Picks "<baseKey>_one" when count === 1 and
- * "<baseKey>_other" otherwise, and passes `count` through to
- * interpolation automatically
+ * Pluralization helper.
  *
  * @param {string} baseKey
  * @param {number} count
