@@ -9,8 +9,7 @@ const handle = async (query) => {
 };
 
 // ── PROFILES ─────────────────────────────────────────
-// Lecture via la vue « profiles_decrypted » : mêmes colonnes que profiles, mais les coordonnées
-// bancaires (chiffrées dans la table) sont déchiffrées pour la personne connectée.
+// Lecture via la vue « profiles_decrypted » 
 export const getProfile = (userId) =>
   handle(supabase.from("profiles_decrypted").select("*").eq("clerk_id", userId).single());
 
@@ -46,8 +45,7 @@ export const updateProfile = async (userId, updates) => {
   return handle(supabase.from("profiles_decrypted").select("*").eq("clerk_id", userId).single());
 };
 
-// Même Edge Function que le web (stripe-connect) — backend partagé, pas
-// besoin de la redéployer, juste de l'appeler depuis le mobile aussi.
+// Même Edge Function que le web (stripe-connect) 
 export const getStripeConnectUrl = async (profileId, returnUrl) => {
   const { data, error } = await supabase.functions.invoke("stripe-connect", {
     body: { profileId, returnUrl },
@@ -171,30 +169,36 @@ export const updateServiceOption = (id, data) =>
 export const deleteServiceOption = (id) =>
   handle(supabase.from("service_options").delete().eq("id", id));
 
-// ⚠️ VÉRIFIE le nom exact de ton bucket Storage (Storage → Buckets dans le
-// dashboard Supabase) et ajuste cette constante si besoin — sans le bon
-// nom, l'upload échoue silencieusement.
-const OPTION_IMAGES_BUCKET = "public-uploads";
+// Bucket Storage partagé avec le site : « booking-attachments » (le site y range les photos de services, d'annonces
+// et de profil ; ses règles d'accès valent pour tout le bucket). Si le tien porte un autre nom, change-le ici.
+const IMAGES_BUCKET = "booking-attachments";
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
 
-export async function uploadOptionImage(profileId, localUri) {
+// Envoie une image du téléphone (adresse locale) dans <dossier>/<profileId>/... et renvoie son adresse publique.
+async function uploadLocalImage(folder, profileId, localUri) {
   try {
     const response = await fetch(localUri);
     const blob = await response.arrayBuffer();
-    const ext = localUri.split(".").pop()?.split("?")[0] || "jpg";
-    const path = `service-options/${profileId}/${Date.now()}.${ext}`;
+    if (blob.byteLength > MAX_IMAGE_BYTES) return { data: null, error: new Error("image_too_large") };
+
+    const rawExt = (localUri.split(".").pop()?.split("?")[0] || "jpg").toLowerCase();
+    const ext = ["jpg", "jpeg", "png", "webp"].includes(rawExt) ? rawExt : "jpg";
+    const path = `${folder}/${profileId}/${Date.now()}.${ext}`;
 
     const { error: uploadError } = await supabase.storage
-      .from(OPTION_IMAGES_BUCKET)
-      .upload(path, blob, { contentType: `image/${ext === "jpg" ? "jpeg" : ext}` });
-
+      .from(IMAGES_BUCKET)
+      .upload(path, blob, { contentType: `image/${ext === "jpg" ? "jpeg" : ext}`, cacheControl: "3600" });
     if (uploadError) return { data: null, error: uploadError };
 
-    const { data: pub } = supabase.storage.from(OPTION_IMAGES_BUCKET).getPublicUrl(path);
+    const { data: pub } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
     return { data: pub.publicUrl, error: null };
   } catch (err) {
     return { data: null, error: err };
   }
 }
+
+export const uploadOptionImage = (profileId, localUri) => uploadLocalImage("service-options", profileId, localUri);
+export const uploadAvatar      = (profileId, localUri) => uploadLocalImage("avatars", profileId, localUri);
 
 // ── AVAILABILITY (disponibilités hebdomadaires) ────────
 export const getAvailability = (profileId) =>

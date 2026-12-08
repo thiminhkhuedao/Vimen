@@ -1,12 +1,15 @@
 // app/(tabs)/_layout.js
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
+import { useAuth } from "@clerk/clerk-expo";
 import { View, Text, Platform, useWindowDimensions } from "react-native";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 
 const BRAND = "#E8500A";
 const MUTED = "#6B6460";
 
-
+// Onglet en texte seul (plus d'icône) ; le libellé suit la langue de l'application.
+// Taille de police FIXE et identique pour tous les onglets (pas de réduction automatique selon la longueur du mot).
+// « width » = largeur d'un onglet : sans elle, le texte était limité à la largeur d'une icône et se coupait (« Ho… »).
 function TabLabel({ labelKey, focused, width }) {
   const { t } = useTranslation();
   return (
@@ -23,8 +26,13 @@ function TabLabel({ labelKey, focused, width }) {
 }
 
 export default function TabsLayout() {
+  const { isLoaded, isSignedIn } = useAuth();
   const { width: screenWidth } = useWindowDimensions();
   const itemWidth = Math.floor(screenWidth / 5); // 5 onglets visibles (Marketplace et Réglages sont masqués)
+
+  // Plus de session (déconnexion, session expirée) : retour automatique à l'écran de connexion.
+  if (isLoaded && !isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+
   return (
     <Tabs screenOptions={{
       headerShown: false,

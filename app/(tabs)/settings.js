@@ -6,10 +6,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@clerk/clerk-expo";
 import { useProfile } from "../../src/hooks/useProfile";
 import { supabase } from "../../src/lib/supabase";
-import { updateProfile } from "../../src/lib/db";
+import { updateProfile, uploadAvatar } from "../../src/lib/db";
 import { Card, Btn, Avatar, Field, Input, SelectPicker, Divider } from "../../src/components/UI";
 import PrivacyControls from "../../src/components/PrivacyControls";
 import SecuritySettings from "../../src/components/SecuritySettings";
@@ -49,10 +50,11 @@ export default function SettingsScreen() {
   const [tab,    setTab]    = useState(params.tab || "account");
   const [form,   setForm]   = useState({});
   const [saving, setSaving] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
 
   const PROFESSION_GROUPS = Object.values(VERTICALS)
     .filter(v => v.id !== "other")
-    .map(v => ({ label: `${v.icon}  ${v.label}`, options: v.professions }))
+    .map(v => ({ label: v.label, options: v.professions }))
     .concat([{ label: t("settings.account.otherProfession"), options: [t("settings.account.otherProfession")] }]);
 
   useEffect(() => {
@@ -86,6 +88,9 @@ export default function SettingsScreen() {
   async function save() {
     setSaving(true);
     const payload = { ...form, hourly_rate: parseFloat(form.hourly_rate) || 0 };
+    // La photo de profil a ses propres boutons (changer / supprimer) : on ne la renvoie JAMAIS avec le formulaire.
+    // Sinon l'enregistrement remettait l'ancienne adresse de photo, copiée dans « form » à l'ouverture de l'écran.
+    delete payload.avatar_url;
     if (typeof payload.iban === "string") payload.iban = payload.iban.replace(/\s+/g, "").toUpperCase();
     if (typeof payload.bic === "string")  payload.bic  = payload.bic.replace(/\s+/g, "").toUpperCase();
     for (const k of BANK_KEYS) {
@@ -106,6 +111,50 @@ export default function SettingsScreen() {
 
   // Libellé traduit si la clé existe, sinon texte de secours selon la langue
   const L = (key, fr, en) => { const v = t(key); return typeof v === "string" && v !== key ? v : (lang === "fr" ? fr : en); };
+
+  // ── Photo de profil ──
+  async function changePhoto() {
+    if (avatarBusy || !profile) return;
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(
+        L("settings.photoPermissionTitle", "Accès aux photos refusé", "Photo access denied"),
+        L("settings.photoPermissionBody", "Autorisez l'accès à vos photos dans les réglages de votre téléphone pour choisir une photo de profil.", "Allow access to your photos in your phone settings to choose a profile picture.")
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    if (result.canceled || !result.assets?.[0]?.uri) return;
+
+    setAvatarBusy(true);
+    const { data: url, error } = await uploadAvatar(profile.id, result.assets[0].uri);
+    if (error || !url) {
+      setAvatarBusy(false);
+      const tooBig = error?.message === "image_too_large";
+      Alert.alert(tooBig
+        ? L("settings.photoTooLarge", "Photo trop lourde (5 Mo maximum)", "Photo too large (5 MB maximum)")
+        : L("settings.photoFailed", "Impossible d'envoyer la photo. Réessayez.", "Couldn't upload the photo. Try again."));
+      return;
+    }
+    const { data, error: saveError } = await updateProfile(profile.clerk_id, { avatar_url: url });
+    setAvatarBusy(false);
+    if (saveError) { Alert.alert(L("settings.photoFailed", "Impossible d'envoyer la photo. Réessayez.", "Couldn't upload the photo. Try again.")); return; }
+    setProfile(data);
+  }
+
+  async function removePhoto() {
+    if (avatarBusy || !profile) return;
+    setAvatarBusy(true);
+    const { data, error } = await updateProfile(profile.clerk_id, { avatar_url: "" });
+    setAvatarBusy(false);
+    if (error) { Alert.alert(L("settings.saveFailedShort", "Échec de l'enregistrement", "Couldn't save")); return; }
+    setProfile(data);
+  }
 
   const TERM_LABELS = {
     immediate: L("settings.termsImmediate", "Payable à réception", "Due on receipt"),
@@ -136,7 +185,7 @@ export default function SettingsScreen() {
       <View style={{ backgroundColor: T.surface, paddingTop: insets.top + 8, paddingBottom: 14, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: T.border }}>
         <View style={[SS.spaceBetween, { marginBottom: 14 }]}>
           <Text style={{ fontSize: 22, fontWeight: "900", color: T.text, letterSpacing: -0.5 }}>{t("settings.title")}</Text>
-          {profile && <Avatar name={profile.name} size={36}/>}
+          {profile && <Avatar name={profile.name} size={36} src={profile.avatar_url}/>}
         </View>
         {/* Tab bar */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -158,15 +207,27 @@ export default function SettingsScreen() {
           <Card>
             {profile && (
               <View style={[SS.row, { gap: 14, marginBottom: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: T.border }]}>
-                <Avatar name={form.name || "?"} size={52}/>
-                <View>
+                <Avatar name={form.name || "?"} size={64} src={profile.avatar_url}/>
+                <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: "700", fontSize: 16 }}>{form.name || t("settings.account.yourName")}</Text>
                   <View style={{ flexDirection: "row", marginTop: 4 }}>
                     <View style={{ backgroundColor: getVerticalForProfession(form.trade).color.bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
                       <Text style={{ fontSize: 12, fontWeight: "600", color: getVerticalForProfession(form.trade).color.text }}>
-                        {getVerticalForProfession(form.trade).icon} {form.trade || t("settings.account.notSet")}
+                        {form.trade || t("settings.account.notSet")}
                       </Text>
                     </View>
+                  </View>
+                  <View style={{ flexDirection: "row", gap: 16, marginTop: 8 }}>
+                    <TouchableOpacity onPress={changePhoto} disabled={avatarBusy}>
+                      <Text style={{ color: T.brand, fontWeight: "600", fontSize: 13, opacity: avatarBusy ? 0.5 : 1 }}>
+                        {avatarBusy ? L("settings.photoUploading", "Envoi en cours…", "Uploading…") : L("settings.changePhoto", "Changer la photo", "Change photo")}
+                      </Text>
+                    </TouchableOpacity>
+                    {!!profile.avatar_url && !avatarBusy && (
+                      <TouchableOpacity onPress={removePhoto}>
+                        <Text style={{ color: T.muted, fontWeight: "600", fontSize: 13 }}>{L("settings.removePhoto", "Supprimer", "Remove")}</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </View>

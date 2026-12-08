@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import {
   View, Text, TouchableOpacity, TextInput, ScrollView,
   Modal, StyleSheet, ActivityIndicator, Switch,
-  Keyboard, Platform, useWindowDimensions,
+  Keyboard, Platform, useWindowDimensions, Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T, SS, initials } from "../styles/tokens";
@@ -76,8 +76,21 @@ export function Badge({ color = "gray", children }) {
 }
 
 /* ── Avatar ──────────────────────────────────────────── */
-export function Avatar({ name = "?", size = 36, index = 0 }) {
+// Affiche la photo (src) si elle existe et se charge ; sinon les initiales sur un rond de couleur.
+export function Avatar({ name = "?", size = 36, index = 0, src }) {
   const color = T.avatarColors[index % T.avatarColors.length];
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+
+  if (src && !failed) {
+    return (
+      <Image
+        source={{ uri: src }}
+        onError={() => setFailed(true)}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: T.surface3 }}
+      />
+    );
+  }
   return (
     <View style={{
       width: size, height: size, borderRadius: size / 2,

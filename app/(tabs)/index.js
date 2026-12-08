@@ -1,4 +1,4 @@
-// app/(tabs)/index.js — Dashboard, wired to real Supabase data
+// app/(tabs)/index.js 
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StatusBar, Share } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -110,7 +110,7 @@ export default function DashboardScreen() {
             </Text>
           </View>
           <TouchableOpacity onPress={() => router.push("/(tabs)/settings")}>
-            <Avatar name={profile?.name || "?"} size={46}/>
+            <Avatar name={profile?.name || "?"} size={46} src={profile?.avatar_url}/>
           </TouchableOpacity>
         </View>
 

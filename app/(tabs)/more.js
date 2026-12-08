@@ -8,6 +8,7 @@ import { useAuth } from "@clerk/clerk-expo";
 import { useProfile } from "../../src/hooks/useProfile";
 import { getProfessionLabel } from "../../src/lib/professions.js";
 import { T, SS } from "../../src/styles/tokens";
+import { Avatar } from "../../src/components/UI";
 
 function getSections(t) {
   return [
@@ -56,6 +57,19 @@ export default function MoreScreen() {
   // de (tabs) qui redémarrait sur le dashboard.
   const go = (route) => (router.navigate ? router.navigate(route) : router.push(route));
 
+  // Déconnexion : on attend que la session soit fermée, puis on renvoie explicitement vers l'écran de connexion.
+  // Avant, le bouton appelait signOut() directement : aucune erreur n'était affichée et aucune navigation n'était faite.
+  const doSignOut = async () => {
+    try {
+      await signOut();
+    } catch (err) {
+      console.error("[signOut] échec :", err);
+      Alert.alert(t("more.signOut.button"), String(err?.errors?.[0]?.longMessage || err?.message || err));
+      return;
+    }
+    router.replace("/(auth)/sign-in");
+  };
+
   const SECTIONS = getSections(t);
 
   return (
@@ -64,11 +78,7 @@ export default function MoreScreen() {
         <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("more.title")}</Text>
         {profile && (
           <View style={[SS.row, { marginTop:14, gap:12 }]}>
-            <View style={{ width:44, height:44, borderRadius:22, backgroundColor:T.brand, alignItems:"center", justifyContent:"center" }}>
-              <Text style={{ color:"#fff", fontSize:16, fontWeight:"700" }}>
-                {(profile.name||"?").split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2)}
-              </Text>
-            </View>
+            <Avatar name={profile.name || "?"} size={44} src={profile.avatar_url}/>
             <View>
               <Text style={{ fontSize:15, fontWeight:"700" }}>{profile.name}</Text>
               <Text style={{ fontSize:13, color:T.muted }}>{getProfessionLabel(profile.trade, t)}</Text>
@@ -99,7 +109,7 @@ export default function MoreScreen() {
         ))}
 
         {/* Sign out */}
-        <TouchableOpacity onPress={()=>Alert.alert(t("more.signOut.confirmTitle"),"",[ {text:t("more.signOut.cancel"),style:"cancel"}, {text:t("more.signOut.confirm"),style:"destructive",onPress:signOut} ])}
+        <TouchableOpacity onPress={()=>Alert.alert(t("more.signOut.confirmTitle"),"",[ {text:t("more.signOut.cancel"),style:"cancel"}, {text:t("more.signOut.confirm"),style:"destructive",onPress:doSignOut} ])}
           style={{ backgroundColor:T.redBg, borderRadius:T.r.lg, padding:16, alignItems:"center", borderWidth:1, borderColor:`${T.red}30` }}>
           <Text style={{ color:T.red, fontWeight:"700", fontSize:15 }}>{t("more.signOut.button")}</Text>
         </TouchableOpacity>
