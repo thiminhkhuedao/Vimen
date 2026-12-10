@@ -9,7 +9,6 @@ const handle = async (query) => {
 };
 
 // ── PROFILES ─────────────────────────────────────────
-// Lecture via la vue « profiles_decrypted » 
 export const getProfile = (userId) =>
   handle(supabase.from("profiles_decrypted").select("*").eq("clerk_id", userId).single());
 
@@ -21,9 +20,6 @@ export const createProfile = async (userId, { name, email, trade = "" }) => {
     .insert({ clerk_id: userId, name, email, trade, booking_slug: slug })
     .select().single();
 
-  // Course entre deux appels concurrents (ex: double-mount en mode strict
-  // React) — l'autre a déjà créé le profil entre-temps. Plutôt que de
-  // planter, on récupère simplement le profil qui existe déjà.
   if (error?.code === "23505") {
     return handle(
       supabase.from("profiles_decrypted").select("*").eq("clerk_id", userId).single()
@@ -35,17 +31,22 @@ export const createProfile = async (userId, { name, email, trade = "" }) => {
 };
 
 export const updateProfile = async (userId, updates) => {
-  // 1) Écriture dans la table (les coordonnées bancaires sont chiffrées par la base)
-  const { error } = await supabase.from("profiles").update(updates).eq("clerk_id", userId);
+  const { data: updated, error } = await supabase.from("profiles").update(updates).eq("clerk_id", userId).select("id");
   if (error) {
     console.error("[db]", error.message);
     return { data: null, error };
+  }
+  if (!updated || updated.length === 0) {
+    const noRow = new Error("profile_not_updated");
+    console.error("[db] updateProfile : aucune ligne modifiée (clerk_id introuvable ou mise à jour refusée)");
+    return { data: null, error: noRow };
   }
   // 2) Relecture via la vue pour renvoyer le profil avec les valeurs déchiffrées
   return handle(supabase.from("profiles_decrypted").select("*").eq("clerk_id", userId).single());
 };
 
-// Même Edge Function que le web (stripe-connect) 
+// Même Edge Function que le web (stripe-connect) — backend partagé, pas
+// besoin de la redéployer, juste de l'appeler depuis le mobile aussi.
 export const getStripeConnectUrl = async (profileId, returnUrl) => {
   const { data, error } = await supabase.functions.invoke("stripe-connect", {
     body: { profileId, returnUrl },
@@ -169,8 +170,7 @@ export const updateServiceOption = (id, data) =>
 export const deleteServiceOption = (id) =>
   handle(supabase.from("service_options").delete().eq("id", id));
 
-// Bucket Storage partagé avec le site : « booking-attachments » (le site y range les photos de services, d'annonces
-// et de profil ; ses règles d'accès valent pour tout le bucket). Si le tien porte un autre nom, change-le ici.
+// Bucket Storage partagé avec le site : « booking-attachments » 
 const IMAGES_BUCKET = "booking-attachments";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
 

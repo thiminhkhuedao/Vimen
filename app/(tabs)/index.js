@@ -1,9 +1,10 @@
-// app/(tabs)/index.js 
+// app/(tabs)/index.js — Dashboard, wired to real Supabase data
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StatusBar, Share } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useProfile } from "../../src/hooks/useProfile";
+import { useAvatarUrl } from "../../src/lib/avatarStore";
 import { getJobs, getInvoices, getClients, getBookingRequests } from "../../src/lib/db";
 import { withTimeout } from "../../src/lib/withTimeout";
 import { getTerms } from "../../src/lib/professions";
@@ -18,6 +19,7 @@ export default function DashboardScreen() {
   const router        = useRouter();
   const { t }          = useTranslation();
   const { profile, loading: profileLoading } = useProfile();
+  const avatarUrl = useAvatarUrl(profile?.avatar_url, profile?.id);
   const [jobs,      setJobs]      = useState([]);
   const [invoices,  setInvoices]  = useState([]);
   const [clients,   setClients]   = useState([]);
@@ -110,7 +112,7 @@ export default function DashboardScreen() {
             </Text>
           </View>
           <TouchableOpacity onPress={() => router.push("/(tabs)/settings")}>
-            <Avatar name={profile?.name || "?"} size={46} src={profile?.avatar_url}/>
+            <Avatar name={profile?.name || "?"} size={46} src={avatarUrl}/>
           </TouchableOpacity>
         </View>
 

@@ -6,6 +6,7 @@ import { useTranslation } from "../../src/hooks/i18n/index.js";
 
 import { useAuth } from "@clerk/clerk-expo";
 import { useProfile } from "../../src/hooks/useProfile";
+import { useAvatarUrl } from "../../src/lib/avatarStore";
 import { getProfessionLabel } from "../../src/lib/professions.js";
 import { T, SS } from "../../src/styles/tokens";
 import { Avatar } from "../../src/components/UI";
@@ -52,6 +53,7 @@ export default function MoreScreen() {
   const router    = useRouter();
   const { signOut } = useAuth();
   const { profile } = useProfile();
+  const avatarUrl = useAvatarUrl(profile?.avatar_url, profile?.id);
 
   // navigate() change d'onglet proprement ; push() ouvrait une nouvelle copie
   // de (tabs) qui redémarrait sur le dashboard.
@@ -78,7 +80,7 @@ export default function MoreScreen() {
         <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("more.title")}</Text>
         {profile && (
           <View style={[SS.row, { marginTop:14, gap:12 }]}>
-            <Avatar name={profile.name || "?"} size={44} src={profile.avatar_url}/>
+            <Avatar name={profile.name || "?"} size={44} src={avatarUrl}/>
             <View>
               <Text style={{ fontSize:15, fontWeight:"700" }}>{profile.name}</Text>
               <Text style={{ fontSize:13, color:T.muted }}>{getProfessionLabel(profile.trade, t)}</Text>

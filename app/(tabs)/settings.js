@@ -9,6 +9,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@clerk/clerk-expo";
 import { useProfile } from "../../src/hooks/useProfile";
+import { setAvatarOverride } from "../../src/lib/avatarStore";
 import { supabase } from "../../src/lib/supabase";
 import { updateProfile, uploadAvatar } from "../../src/lib/db";
 import { Card, Btn, Avatar, Field, Input, SelectPicker, Divider } from "../../src/components/UI";
@@ -143,8 +144,10 @@ export default function SettingsScreen() {
     }
     const { data, error: saveError } = await updateProfile(profile.clerk_id, { avatar_url: url });
     setAvatarBusy(false);
+    if (__DEV__) console.log("[avatar] adresse envoyée :", url, "| adresse relue en base :", data?.avatar_url, "| erreur :", saveError?.message ?? null);
     if (saveError) { Alert.alert(L("settings.photoFailed", "Impossible d'envoyer la photo. Réessayez.", "Couldn't upload the photo. Try again.")); return; }
     setProfile(data);
+    setAvatarOverride(profile.id, data?.avatar_url ?? url);
   }
 
   async function removePhoto() {
@@ -154,6 +157,7 @@ export default function SettingsScreen() {
     setAvatarBusy(false);
     if (error) { Alert.alert(L("settings.saveFailedShort", "Échec de l'enregistrement", "Couldn't save")); return; }
     setProfile(data);
+    setAvatarOverride(profile.id, "");
   }
 
   const TERM_LABELS = {
