@@ -17,6 +17,14 @@ import { T, SS, fmt, fmtDate, today } from "../../src/styles/tokens";
 const STATUS_COLOR = { scheduled: "amber", completed: "green", cancelled: "red" };
 const MAX_RETRIES = 2;
 
+// Échéance par défaut = aujourd'hui + le délai de paiement du profil (14 jours si non renseigné).
+// Sans date d'échéance, une facture ne passe jamais « en retard » et aucun rappel de retard n'est envoyé.
+function defaultDueDate(paymentTerms) {
+  const days = parseInt(String(paymentTerms ?? ""), 10);
+  const n = Number.isFinite(days) && days > 0 ? days : 14;
+  return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+}
+
 export default function JobsScreen() {
   const insets           = useSafeAreaInsets();
   const { t }            = useTranslation();
@@ -141,7 +149,7 @@ export default function JobsScreen() {
         client_id: job.client_id ?? job.client?.id,
         job_id: job.id,
         amount: parseFloat(job.amount) || 0,
-        due_date: null,
+        due_date: defaultDueDate(profile?.payment_terms),
         status: "unpaid",
       });
       if (invErr) throw invErr;

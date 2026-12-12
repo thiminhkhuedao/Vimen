@@ -130,6 +130,14 @@ function buildInvoiceHtml(inv, profile, lang) {
 const BTN_HALF = { flexGrow: 1, flexBasis: "47%" };
 const BTN_FULL = { flexGrow: 1, flexBasis: "100%" };
 
+// Échéance par défaut = aujourd'hui + le délai de paiement du profil (14 jours si non renseigné).
+// Sans date d'échéance, une facture ne passe jamais « en retard » et aucun rappel de retard n'est envoyé.
+function defaultDueDate(paymentTerms) {
+  const days = parseInt(String(paymentTerms ?? ""), 10);
+  const n = Number.isFinite(days) && days > 0 ? days : 14;
+  return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+}
+
 export default function InvoicesScreen() {
   const insets        = useSafeAreaInsets();
   const { t, lang } = useTranslation();
@@ -198,7 +206,7 @@ export default function InvoicesScreen() {
   const statusLabel = s => s==="paid" ? t("invoices.status.paid") : s==="overdue" ? t("invoices.status.overdue") : t("invoices.status.unpaid");
 
   function openAdd() {
-    setForm({ client_id: clients[0]?.id ?? "", job_id: "", amount: "", due_date: "" });
+    setForm({ client_id: clients[0]?.id ?? "", job_id: "", amount: "", due_date: defaultDueDate(profile?.payment_terms) });
     setAddOpen(true);
   }
 
