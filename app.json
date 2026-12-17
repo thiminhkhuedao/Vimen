@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "vimen",
+    "name": "Vimen",
     "slug": "vimen-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -32,6 +32,13 @@
         {
           "icon": "./assets/icon.png",
           "color": "#E8500A"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vimen accède à vos photos pour que vous puissiez choisir une photo de profil ou l'image d'un service.",
+          "cameraPermission": "Vimen accède à l'appareil photo pour que vous puissiez prendre une photo de profil ou l'image d'un service."
         }
       ],
       "@sentry/react-native",

@@ -14,11 +14,15 @@ import { T, SS, fmtDate, fmt } from "../../src/styles/tokens";
 import * as WebBrowser from "expo-web-browser";
 import { getVerticalColor, getVerticalForProfession } from "../../src/lib/professions";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
+import { useAuth } from "@clerk/clerk-expo";
+import { supabase } from "../../src/lib/supabase";
 
 export default function BookingScreen() {
   const insets      = useSafeAreaInsets();
   const { profile, setProfile } = useProfile();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const { getToken } = useAuth();
+  const L = (fr, en) => (lang === "fr" ? fr : en);
   const verticalColor= getVerticalColor(profile?.trade);
   const vertical      = getVerticalForProfession(profile?.trade);
   const [bookings,  setBookings]  = useState([]);
@@ -86,10 +90,52 @@ export default function BookingScreen() {
   const declined = bookings.filter(b=>b.status==="declined");
   const bookingUrl = `https://Vimen.app/b/${profile?.booking_slug||t("booking.slugPlaceholder")}`;
 
+  async function markDepositReceived(id) {
+    const { data, error } = await supabase
+      .from("booking_requests")
+      .update({ deposit_paid: true, deposit_paid_at: new Date().toISOString() })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) {
+      console.error("[BookingScreen] deposit update failed:", error);
+      Alert.alert(L("Impossible de mettre à jour l'acompte.", "Could not update the deposit."));
+      return;
+    }
+    setBookings(prev => prev.map(b => b.id===id ? data : b));
+  }
+
   async function respond(id, status) {
     const { data, error } = await updateBookingStatus(id, status);
     if (error) { Alert.alert(t("booking.alerts.updateFailed")); return; }
     setBookings(prev => prev.map(b => b.id===id ? data : b));
+
+    // Acceptée → on prévient le client par email (avec l'acompte à régler s'il y en a un).
+    // Jusqu'ici le mobile n'envoyait rien : seul le site le faisait.
+    if (status === "accepted" && data?.customer_email) {
+      try {
+        const token = await getToken();
+        const { data: result, error: confirmError } = await supabase.functions.invoke("send-booking-confirmation", {
+          body: { bookingRequestId: id },
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (confirmError) throw confirmError;
+        if (result?.emailSent === false) {
+          Alert.alert(L("Réservation acceptée, mais l'email n'a pas pu être envoyé au client.", "Booking accepted, but the email could not be sent to the client."));
+        } else if (result?.bankTransferShown) {
+          Alert.alert(L("Email envoyé au client avec les coordonnées bancaires pour l'acompte.", "Email sent to the client with the bank details for the deposit."));
+        } else if (result?.depositDue && !result?.depositLinkCreated) {
+          Alert.alert(L("Un acompte est requis, mais le client n'a reçu aucun moyen de payer. Renseigne ton IBAN dans Paiements et autorise son affichage sur tes documents.", "A deposit is required, but the client was given no way to pay. Add your IBAN in Payments and allow it to be shown on your documents."));
+        } else if (result?.depositLinkCreated) {
+          Alert.alert(L("Email envoyé avec le lien de paiement de l'acompte.", "Email sent with the deposit payment link."));
+        } else {
+          Alert.alert(L("Email de confirmation envoyé au client.", "Confirmation email sent to the client."));
+        }
+      } catch (err) {
+        console.error("[BookingScreen] confirmation email failed:", err);
+        Alert.alert(L("Réservation acceptée, mais l'email de confirmation n'a pas pu être envoyé.", "Booking accepted, but the confirmation email could not be sent."));
+      }
+    }
   }
 
   async function shareLink() {
@@ -268,19 +314,19 @@ export default function BookingScreen() {
             {pending.length>0 && (
               <>
                 <Text style={{ fontSize:12, fontWeight:"700", color:T.amber, textTransform:"uppercase", letterSpacing:0.5, marginBottom:10 }}>{t("booking.status.pendingHeader",{count:pending.length})}</Text>
-                {pending.map(b=><BookingCard key={b.id} b={b} t={t} statusColor={STATUS_COLOR} onAccept={()=>respond(b.id,"accepted")} onDecline={()=>respond(b.id,"declined")}/>)}
+                {pending.map(b=><BookingCard key={b.id} b={b} t={t} L={L} statusColor={STATUS_COLOR} onAccept={()=>respond(b.id,"accepted")} onDecline={()=>respond(b.id,"declined")}/>)}
               </>
             )}
             {accepted.length>0 && (
               <>
                 <Text style={{ fontSize:12, fontWeight:"700", color:T.green, textTransform:"uppercase", letterSpacing:0.5, marginTop:8, marginBottom:10 }}>{t("booking.status.acceptedHeader",{count:accepted.length})}</Text>
-                {accepted.map(b=><BookingCard key={b.id} b={b} t={t} statusColor={STATUS_COLOR}/>)}
+                {accepted.map(b=><BookingCard key={b.id} b={b} t={t} L={L} statusColor={STATUS_COLOR} onMarkDeposit={()=>markDepositReceived(b.id)}/>)}
               </>
             )}
             {declined.length>0 && (
               <>
                 <Text style={{ fontSize:12, fontWeight:"700", color:T.hint, textTransform:"uppercase", letterSpacing:0.5, marginTop:8, marginBottom:10 }}>{t("booking.status.declinedHeader",{count:declined.length})}</Text>
-                {declined.map(b=><BookingCard key={b.id} b={b} t={t} statusColor={STATUS_COLOR}/>)}
+                {declined.map(b=><BookingCard key={b.id} b={b} t={t} L={L} statusColor={STATUS_COLOR}/>)}
               </>
             )}
           </>
@@ -476,7 +522,7 @@ export default function BookingScreen() {
   );
 }
 
-function BookingCard({ b, onAccept, onDecline, t, statusColor }) {
+function BookingCard({ b, onAccept, onDecline, onMarkDeposit, t, L, statusColor }) {
   const isPending = b.status==="pending";
   return (
     <Card style={{ marginBottom:10 }}>
@@ -513,6 +559,18 @@ function BookingCard({ b, onAccept, onDecline, t, statusColor }) {
       {b.notes && (
         <View style={{ backgroundColor:T.surface2, borderRadius:T.r.md, padding:10, marginBottom:10 }}>
           <Text style={{ fontSize:13, color:T.text }}>{b.notes}</Text>
+        </View>
+      )}
+      {b.status==="accepted" && Number(b.deposit_amount) > 0 && (
+        <View style={{ backgroundColor:T.surface2, borderRadius:T.r.md, padding:10, marginBottom:10 }}>
+          <Text style={{ fontSize:11, fontWeight:"700", color:T.muted, textTransform:"uppercase", letterSpacing:0.5, marginBottom:4 }}>{L("Acompte","Deposit")}</Text>
+          <View style={SS.spaceBetween}>
+            <Text style={{ fontSize:16, fontWeight:"800", color: b.deposit_paid ? T.green : T.brand }}>{fmt(b.deposit_amount)}</Text>
+            {b.deposit_paid
+              ? <Badge color="green">{L("Reçu","Received")}</Badge>
+              : <Btn size="sm" variant="ghost" onPress={onMarkDeposit}>{L("Marquer comme reçu","Mark as received")}</Btn>}
+          </View>
+          {b.deposit_paid && b.deposit_paid_at && <Text style={{ fontSize:11, color:T.muted, marginTop:4 }}>{L("Reçu le","Received on")} {fmtDate(b.deposit_paid_at)}</Text>}
         </View>
       )}
       <Text style={{ fontSize:11, color:T.hint, marginBottom: isPending?10:0 }}>{t("booking.card.received")} {fmtDate(b.created_at)}</Text>
