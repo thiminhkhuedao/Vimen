@@ -1,5 +1,12 @@
 // app/welcome.js
-
+//
+// Visite guidée affichée une seule fois, au premier lancement après la
+// connexion. Chaque étape est une vraie action : choisir sa photo, compléter
+// son profil, ajouter un premier client, partager sa page de réservation.
+// Tout est facultatif : on peut passer une étape, ou toute la visite.
+//
+// La photo réutilise le même circuit que l'écran Réglages : uploadAvatar,
+// updateProfile, puis avatarStore pour que la nouvelle image s'affiche partout.
 import { useEffect, useRef, useState } from "react";
 import {
   View, Text, TouchableOpacity, Animated, Easing, ScrollView, KeyboardAvoidingView,
@@ -13,13 +20,14 @@ import { T } from "../src/styles/tokens";
 import { Avatar, Btn, Field, Input, SelectPicker, Card } from "../src/components/UI";
 import { useTranslation } from "../src/hooks/i18n/index.js";
 import { useProfile } from "../src/hooks/useProfile";
-import { updateProfile, createClient, uploadAvatar, deleteAvatarFile } from "../src/lib/db";
+import { setAvatarOverride, useAvatarUrl } from "../src/lib/avatarStore";
+import { updateProfile, createClient, uploadAvatar } from "../src/lib/db";
 import { VERTICALS } from "../src/lib/professions";
-import { WEB_URL } from "../src/lib/config";
 import { markWelcomeSeen } from "../src/lib/welcome";
 
 const TOTAL = 4;
 const GREEN = "#22A05A";
+const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || "https://vimen.app").replace(/\/+$/, "");
 
 // ── Animations ──────────────────────────────────────────────
 // Apparition en fondu avec léger glissement, rejouée à chaque changement d'étape.
@@ -77,6 +85,7 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { profile, setProfile } = useProfile();
+  const avatarUrl = useAvatarUrl(profile?.avatar_url, profile?.id);
 
   const [step, setStep] = useState(0);
 
@@ -120,21 +129,20 @@ export default function WelcomeScreen() {
   async function pickPhoto() {
     if (photoBusy || !profile) return;
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { Alert.alert(t("settings.photo.errorTitle"), t("settings.photo.permission")); return; }
+    if (!perm.granted) { Alert.alert(t("welcome.photoErrorTitle"), t("welcome.photoPermission")); return; }
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     if (res.canceled || !res.assets?.[0]?.uri) return;
     setPhotoBusy(true);
     try {
       const { data: url, error } = await uploadAvatar(profile.id, res.assets[0].uri);
       if (error || !url) throw error || new Error("upload");
-      const { error: saveError } = await updateProfile(profile.clerk_id, { avatar_url: url });
+      const { data, error: saveError } = await updateProfile(profile.clerk_id, { avatar_url: url });
       if (saveError) throw saveError;
-      const previous = profile.avatar_url;
-      setProfile({ ...profile, avatar_url: url });
-      if (previous) deleteAvatarFile(previous);
+      setAvatarOverride(profile.id, data?.avatar_url ?? url);
+      setProfile(data ?? { ...profile, avatar_url: url });
       setPhotoPop(n => n + 1);
-    } catch {
-      Alert.alert(t("settings.photo.errorTitle"), t("settings.photo.errorMsg"));
+    } catch (e) {
+      Alert.alert(t("welcome.photoErrorTitle"), e?.message === "image_too_large" ? t("welcome.photoTooLarge") : t("welcome.photoErrorMsg"));
     } finally {
       setPhotoBusy(false);
     }
@@ -149,10 +157,10 @@ export default function WelcomeScreen() {
     if (phone.trim() !== (profile.phone ?? "")) changes.phone = phone.trim();
     if (Object.keys(changes).length) {
       setSaving(true);
-      const { error } = await updateProfile(profile.clerk_id, changes);
+      const { data, error } = await updateProfile(profile.clerk_id, changes);
       setSaving(false);
       if (error) { Alert.alert(t("welcome.saveError")); return; }
-      setProfile({ ...profile, ...changes });
+      setProfile(data ?? { ...profile, ...changes });
     }
     next();
   }
@@ -184,7 +192,7 @@ export default function WelcomeScreen() {
   }
 
   const firstName = (profile.name ?? "").trim().split(/\s+/)[0];
-  const hasPhoto = !!profile.avatar_url;
+  const hasPhoto = !!avatarUrl;
 
   // Contenu et boutons de chaque étape.
   let title, sub, body, primary, secondary;
@@ -196,7 +204,7 @@ export default function WelcomeScreen() {
       <View style={{ alignItems: "center", marginTop: 8 }}>
         <TouchableOpacity onPress={pickPhoto} disabled={photoBusy} activeOpacity={0.85}>
           <Pop trigger={photoPop}>
-            <Avatar name={profile.name || "?"} size={150} uri={profile.avatar_url} />
+            <Avatar name={profile.name || "?"} size={150} src={avatarUrl} />
           </Pop>
           <View style={{ position: "absolute", right: 2, bottom: 2 }}>
             {photoBusy ? (

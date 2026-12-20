@@ -1,6 +1,6 @@
 // app/_layout.js 
-import { useEffect } from "react";
-import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
+import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ClerkProvider, ClerkLoaded, useAuth } from "@clerk/clerk-expo";
@@ -12,20 +12,17 @@ import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { configureStorage } from "../src/hooks/i18n/index.js";
+import { loadWelcomeSeen, peekWelcomeSeen } from "../src/lib/welcome";
 
 
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-  enabled: !__DEV__, // rien envoyé en dev local, seulement en vraie build
+  enabled: !__DEV__, 
   tracesSampleRate: 0.1,
 });
 
 configureStorage(AsyncStorage);
 
-// Stockage sécurisé de la session Clerk.
-// - getToken : si la valeur est illisible (ex. coffre restauré depuis une autre installation), on la supprime
-//   pour repartir d'un état propre au lieu de garder un client Clerk périmé.
-// - clearToken : appelé par Clerk à la déconnexion ; son absence laissait d'anciens jetons sur le téléphone.
 const tokenCache = {
   async getToken(key) {
     try {
@@ -83,6 +80,50 @@ function SignedInServices() {
   return <PushNotificationRegistrar />;
 }
 
+// ── Garde d'authentification ─────────────────────────────────────────
+// Avant, seul app/index.js redirigeait selon l'état de connexion, et
+// seulement au démarrage : après "Se déconnecter" (ou si la session était
+// révoquée), l'utilisateur restait sur le même écran avec un profil vide.
+// Cette garde surveille l'état en permanence : hors connexion on est renvoyé
+// vers l'écran de connexion, et dès qu'on se connecte vers l'app.
+// Les pages légales restent accessibles sans compte (liens de l'inscription).
+const PUBLIC_SCREENS = ["privacy-policy", "terms-of-service"];
+
+// welcomeSeen : true / false une fois lu sur l'appareil, null tant qu'il n'est pas connu.
+// Au premier lancement après connexion (false), on passe par l'écran de bienvenue.
+function redirectTarget(isLoaded, isSignedIn, segments, welcomeSeen) {
+  if (!isLoaded) return null;
+  const inAuth = segments[0] === "(auth)";
+  const inWelcome = segments[0] === "welcome";
+  const inPublic = segments[0] === "(screens)" && PUBLIC_SCREENS.includes(segments[1]);
+  if (!isSignedIn && !inAuth && !inPublic) return "/(auth)/sign-in";
+  if (isSignedIn && welcomeSeen === false && !inWelcome) return "/welcome";
+  if (isSignedIn && inAuth) return "/(tabs)";
+  return null;
+}
+
+function AuthGate() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+  const navReady = !!useRootNavigationState()?.key; // évite de naviguer avant que la navigation soit prête
+  const [welcomeLoaded, setWelcomeLoaded] = useState(false);
+  const where = segments.join("/");
+
+  // Lit une fois, au moment de la connexion, si la bienvenue a déjà été vue.
+  useEffect(() => {
+    if (isSignedIn) loadWelcomeSeen().then(() => setWelcomeLoaded(true));
+  }, [isSignedIn]);
+
+  useEffect(() => {
+    if (!navReady) return;
+    const target = redirectTarget(isLoaded, isSignedIn, segments, peekWelcomeSeen());
+    if (target) router.replace(target);
+  }, [navReady, isLoaded, isSignedIn, where, welcomeLoaded]);
+
+  return null;
+}
+
 export default function RootLayout() {
   return (
     <ErrorBoundary>
@@ -97,7 +138,9 @@ export default function RootLayout() {
                 <Stack.Screen name="(auth)" />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="(screens)" />
+                <Stack.Screen name="welcome" />
               </Stack>
+              <AuthGate />
             </ClerkLoaded>
           </SafeAreaProvider>
         </GestureHandlerRootView>
