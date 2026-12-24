@@ -81,7 +81,7 @@ export default {
     signInLink: "Se connecter",
     backToSignUp: "Retour à l'inscription",
     username: "Nom d'utilisateur",
-    verifyIntro: "Nous avons envoyé un code à 6 chiffres à {{email}}. Saisis-le ci-dessous pour vérifier ton compte.",
+    verifyIntro: "Nous avons envoyé un code à 6 chiffres à {{email}}. Saisissez-le ci-dessous pour vérifier votre compte.",
     agreePrefix: "J'accepte la",
     privacyPolicy: "Politique de confidentialité",
     agreeAnd: "et les",
@@ -89,27 +89,27 @@ export default {
     errors: {
       pleaseWaitTitle: "Un instant",
       signInIncompleteTitle: "Connexion incomplète",
-      signInIncompleteMsg: "Réessaie ou contacte le support.",
+      signInIncompleteMsg: "Veuillez réessayer ou contacter le support.",
       signInFailed: "Échec de la connexion",
       signUpFailed: "Échec de l'inscription",
-      acceptTerms: "Accepte la Politique de confidentialité et les Conditions d'utilisation pour continuer.",
-      completeCaptcha: "Termine la vérification de sécurité pour continuer.",
-      captchaFailed: "La vérification a échoué. Réessaie.",
-      rateLimitedIp: "Trop de tentatives. Réessaie plus tard.",
-      rateLimitedIdentifier: "Trop de tentatives pour cet email. Réessaie plus tard.",
-      generic: "Une erreur est survenue. Réessaie.",
-      serverError: "Une erreur est survenue. Réessaie dans un instant.",
+      acceptTerms: "Veuillez accepter la Politique de confidentialité et les Conditions d'utilisation pour continuer.",
+      completeCaptcha: "Veuillez terminer la vérification de sécurité pour continuer.",
+      captchaFailed: "La vérification a échoué. Veuillez réessayer.",
+      rateLimitedIp: "Trop de tentatives. Veuillez réessayer plus tard.",
+      rateLimitedIdentifier: "Trop de tentatives pour cet email. Veuillez réessayer plus tard.",
+      generic: "Une erreur est survenue. Veuillez réessayer.",
+      serverError: "Une erreur est survenue. Veuillez réessayer dans un instant.",
       missingRequirements: "Presque terminé — il manque encore : {{fields}}.",
       someFields: "certains champs obligatoires",
       unexpectedStatus: "Statut inattendu : {{status}}",
       invalidCode: "Code invalide",
-      googleFailed: "Échec de la connexion avec Google. Réessaie."
+      googleFailed: "Échec de la connexion avec Google. Veuillez réessayer."
     },
     continueGoogle: "Continuer avec Google",
     orDivider: "OU",
-    googleTermsPrefix: "En continuant avec Google, tu acceptes la",
-    chooseUsernameTitle: "Choisis un nom d'utilisateur",
-    chooseUsernameSub: "Dernière étape pour terminer la création de ton compte.",
+    googleTermsPrefix: "En continuant avec Google, vous acceptez la",
+    chooseUsernameTitle: "Choisissez un nom d'utilisateur",
+    chooseUsernameSub: "Dernière étape pour terminer la création de votre compte.",
     continueBtn: "Continuer"
   },
   nav: {
@@ -199,7 +199,7 @@ export default {
     notesPlaceholder: "Détails éventuels…",
     saving: "Enregistrement…",
     addJobButton: "Ajouter le job",
-    invoiceAutoCreateFailedToast: "Chantier terminé, mais la facture n'a pas pu être créée automatiquement — ajoute-la manuellement.",
+    invoiceAutoCreateFailedToast: "Chantier terminé, mais la facture n'a pas pu être créée automatiquement — ajoutez-la manuellement.",
     invoiceAutoCreatedToast: "Facture créée automatiquement",
     updateFailed: "Impossible de modifier ce chantier."
   },
@@ -285,7 +285,7 @@ export default {
         convertTitle: "Convertir en chantier ?",
         convertMessage: "Cela créera un nouveau chantier planifié à partir de ce devis.",
         jobCreated:"Chantier créé",
-        errorConverting: "Impossible de créer le chantier. Réessaie."
+        errorConverting: "Impossible de créer le chantier. Veuillez réessayer."
       }
     },
     emailFailedTitle: "Échec de l'envoi",
@@ -389,7 +389,7 @@ export default {
     deleteFailed: "Impossible de supprimer cette facture.",
     holdToCopyId: "Rester appuyé pour copier l'ID",
     paymentLinkCreated: "Lien de paiement créé",
-    paymentLinkFailed: "Échec de la création du lien de paiement. Vérifie ta connexion Stripe.",
+    paymentLinkFailed: "Échec de la création du lien de paiement. Vérifiez votre connexion Stripe.",
     referenceLabel: "Référence :",
     sortCodeLabel: "Code guichet :",
     updateFailed: "Impossible de modifier cette facture."
@@ -428,7 +428,7 @@ export default {
     deleteConfirmMessage: "La fiche client sera supprimée.",
     clientsLabel: "clients",
     upgradeBtn: "Passer Pro",
-    upgradeMessage: "Le plan gratuit est limité à 5 clients. Passe Pro pour un nombre illimité de clients.",
+    upgradeMessage: "Le plan gratuit est limité à 5 clients. Passez à Pro pour un nombre illimité de clients.",
     upgradeTitle: "Limite de clients atteinte"
   },
   booking: {
@@ -548,11 +548,11 @@ export default {
       saved:"Enregistré",
       previewFailedTitle: "Impossible d'ouvrir l'aperçu",
       previewFailedMsg: "Vérifiez votre connexion et réessayez.",
-      saveFailed: "Impossible d'enregistrer. Réessaie."
+      saveFailed: "Impossible d'enregistrer. Veuillez réessayer."
     },
     availabilitySaveFailed: "Impossible d'enregistrer les disponibilités, réessaie",
     availabilitySaved: "Disponibilités enregistrées",
-    availabilitySubtitle: "Définis les jours et horaires où les clients peuvent te réserver.",
+    availabilitySubtitle: "Définissez les jours et horaires où les clients peuvent vous réserver.",
     availabilityTitle: "Disponibilités",
     days: {
       fri: "Vendredi",
@@ -576,8 +576,8 @@ export default {
       noPayments: "Aucun paiement pour le moment",
       ofGross: "sur {{amount}}",
       connectStripeBtn: "Connecter Stripe",
-      connectedBanner: "Stripe connecté — tu peux accepter les paiements par carte.",
-      notConnectedDesc: "Connecte ton compte bancaire pour commencer à accepter les paiements en ligne de tes clients.",
+      connectedBanner: "Stripe connecté — vous pouvez accepter les paiements par carte.",
+      notConnectedDesc: "Connectez votre compte bancaire pour commencer à accepter les paiements en ligne de vos clients.",
       notConnectedTitle: "Paiements Stripe non connectés"
     },
     transactions: {
@@ -612,13 +612,13 @@ export default {
         totalNote: "Sur une facture de 500 € = 17 €"
       },
       connectAccountBtn: "Connecter un compte Stripe",
-      connectedBody: "Tes virements sont gérés via Stripe. Tu peux modifier tes coordonnées bancaires et consulter le détail des frais directement sur ton tableau de bord Stripe.",
-      connectedDesc: "Ton compte est connecté et prêt à traiter des paiements.",
-      notConnectedBody: "Connecte ton compte Stripe pour commencer à accepter les paiements par carte de tes clients.",
-      notConnectedDesc: "Connecte-toi pour commencer à accepter les paiements par carte.",
+      connectedBody: "Vos virements sont gérés via Stripe. Vous pouvez modifier vos coordonnées bancaires et consulter le détail des frais directement sur votre tableau de bord Stripe.",
+      connectedDesc: "Votre compte est connecté et prêt à traiter des paiements.",
+      notConnectedBody: "Connectez votre compte Stripe pour commencer à accepter les paiements par carte de vos clients.",
+      notConnectedDesc: "Connectez-vous pour commencer à accepter les paiements par carte.",
       syncBtn: "Synchroniser",
       syncSuccess: "Synchronisation effectuée",
-      noCommissionNote: "Vimen ne prélève aucune commission pour l'instant — tu ne paies que les frais de traitement standard de Stripe."
+      noCommissionNote: "Vimen ne prélève aucune commission pour l'instant — vous ne payez que les frais de traitement standard de Stripe."
     },
     totalVolume: "Volume total",
     yourEarnings: "Vos gains",
@@ -677,7 +677,7 @@ export default {
       notConnected: "Non connecté"
     },
     bankTransfer: {
-      desc: "Pas de compte Stripe ? Renseigne ton IBAN pour que tes clients puissent te payer par virement bancaire.",
+      desc: "Pas de compte Stripe ? Renseignez votre IBAN pour que vos clients puissent vous payer par virement bancaire.",
       holderLabel: "Titulaire du compte",
       holderPlaceholder: "ex. Jean Dupont",
       invalidIban: "Cet IBAN ne semble pas valide, vérifie-le.",
@@ -687,10 +687,10 @@ export default {
     },
     copied: "Identifiant copié",
     errors: {
-      connectFailedAction: "Vérifie ta connexion et réessaie",
+      connectFailedAction: "Vérifiez votre connexion et réessayez",
       connectFailedWhat: "Impossible de démarrer la connexion Stripe",
       connectFailedWhy: "Le service de paiement est temporairement indisponible",
-      syncFailedAction: "Réessaie dans quelques instants",
+      syncFailedAction: "Réessayez dans quelques instants",
       syncFailedWhat: "Impossible de synchroniser le compte",
       syncFailedWhy: "Le service de paiement est temporairement indisponible"
     },
@@ -727,7 +727,7 @@ export default {
     weeksAgo: "il y a {count}sem",
     postShort: "Publier",
     postRequiredFields: "Titre, localisation et email requis",
-    postFailed: "Impossible de publier ton annonce.",
+    postFailed: "Impossible de publier votre annonce.",
     nameEmailRequired: "Nom et email requis",
     interestSentTitle:"Intérêt envoyé !",
     interestSentMessage: "L'auteur de l'annonce sera notifié.",
@@ -778,7 +778,7 @@ export default {
     experienceLabel: "Expérience requise",
     loadMore: "Charger plus",
     markUrgent: "Marquer comme urgent",
-    noneMine: "Tu n'as encore rien publié.",
+    noneMine: "Vous n'avez encore rien publié.",
     quantityLabel: "Quantité",
     reopen: "Rouvrir",
     searchPlaceholder: "Rechercher des annonces...",
@@ -812,7 +812,7 @@ export default {
     connectSub: "Permettez aux clients d'accéder directement à votre profil Google",
     sendRequest: "Demander un avis",
     requestTitle: "Demander un avis",
-    requestSub: "Choisis un chantier terminé, puis partage un message prêt à envoyer avec un lien direct vers ta page d'avis Google.",
+    requestSub: "Choisissez un chantier terminé, puis partagez un message prêt à envoyer avec un lien direct vers votre page d'avis Google.",
     addTitle: "Ajouter un avis",
     clientName: "Nom du client",
     rating: "Note",
@@ -823,7 +823,7 @@ export default {
     pushGoogle:"Inviter le client à poster sur Google",
     requestModal: {
       title: "Demander un avis",
-      intro: "Choisis un chantier terminé, puis partage un message prêt à envoyer pour demander un avis à ton client, avec un lien direct vers ta page Google.",
+      intro: "Choisissez un chantier terminé, puis partagez un message prêt à envoyer pour demander un avis à votre client, avec un lien direct vers votre page Google.",
       completedJobLabel: "Chantier terminé",
       selectJobPlaceholder: "Sélectionner un chantier…",
       cancel: "Cancel"
@@ -876,7 +876,7 @@ export default {
       },
       requestFirstBtn: "Demander un premier avis",
       requestSheet: {
-        intro: "Choisis un chantier terminé, vérifie ton lien d'avis Google, puis partage un message prêt à envoyer à ton client."
+        intro: "Choisissez un chantier terminé, vérifiez votre lien d'avis Google, puis partagez un message prêt à envoyer à votre client."
       },
       addSheet: {
         title: "Ajouter un avis",
@@ -891,13 +891,13 @@ export default {
         clientNameRequired: "Le nom du client est requis"
       }
     },
-    addFailedTitle: "Impossible d'ajouter cet avis. Réessaie.",
+    addFailedTitle: "Impossible d'ajouter cet avis. Veuillez réessayer.",
     noClientPhone: "Ce client n'a pas de numéro de téléphone.",
     requestFailedTitle: "Impossible d'envoyer la demande",
     saving: "Enregistrement...",
     sending: "Envoi...",
     shareMessage: "Bonjour {{clientName}}, merci d'avoir fait appel à {{tradeName}} ! Auriez-vous un instant pour nous laisser un avis ? {{url}}",
-    noGoogleLink: "Ajoute d'abord ton lien d'avis Google (il doit commencer par https://).",
+    noGoogleLink: "Ajoutez d'abord votre lien d'avis Google (il doit commencer par https://).",
     googleLinkLabel: "Lien d'avis Google",
     shareRequestBtn: "Partager la demande d'avis"
   },
@@ -1091,10 +1091,10 @@ export default {
         failedToSend: "Échec de l'envoi du parrainage",
         sentTitle:"Parrainage envoyé !",
         sentMessage: "Invitation envoyée à {{email}}",
-        shareMessage: "J'utilise Vimen pour gérer mon activité — hyper simple pour les devis, les factures et les paiements. Inscris-toi gratuitement : {{url}}"
+        shareMessage: "J'utilise Vimen pour gérer mon activité — hyper simple pour les devis, les factures et les paiements. Inscrivez-vous gratuitement : {{url}}"
       }
     },
-    savedOpeningMail: "Enregistré ! Ouverture de ton app mail pour finaliser l'envoi..."
+    savedOpeningMail: "Enregistré ! Ouverture de votre application mail pour finaliser l'envoi..."
   },
   settings: {
     title: "Paramètres",
@@ -1235,9 +1235,9 @@ export default {
       remove: "Supprimer",
       addItem: "+ Ajouter {item}"
     },
-    privacySub: "Exporte une copie de tes données, ou supprime définitivement ton compte.",
-    privacyTitle: "Tes données personnelles",
-    securitySub: "Active la double authentification et gère les appareils connectés à ton compte.",
+    privacySub: "Exportez une copie de vos données, ou supprimez définitivement votre compte.",
+    privacyTitle: "Vos données personnelles",
+    securitySub: "Activez la double authentification et gérez les appareils connectés à votre compte.",
     securityTitle: "Sécurité du compte"
   },
   more: {
@@ -1305,34 +1305,34 @@ export default {
     skipStep: "Passer cette étape",
     next: "Continuer",
     finish: "Terminer",
-    photoSub: "Commençons par ta photo. Touche le cercle pour en choisir une dans ta photothèque.",
+    photoSub: "Commençons par votre photo. Touchez le cercle pour en choisir une dans votre photothèque.",
     photoChoose: "Choisir une photo",
     photoDone: "Superbe, elle est enregistrée.",
     photoErrorTitle: "Photo non enregistrée",
-    photoErrorMsg: "Impossible d'envoyer la photo. Réessaie.",
-    photoPermission: "Autorise l'accès à tes photos dans les réglages de ton téléphone.",
+    photoErrorMsg: "Impossible d'envoyer la photo. Veuillez réessayer.",
+    photoPermission: "Autorisez l'accès à vos photos dans les réglages de votre téléphone.",
     photoTooLarge: "Cette photo est trop lourde (5 Mo maximum).",
-    profileTitle: "Complète ton profil",
-    profileSub: "Ton nom et ton métier apparaissent sur tes devis et sur ta page de réservation.",
+    profileTitle: "Complétez votre profil",
+    profileSub: "Votre nom et votre métier apparaissent sur vos devis et sur votre page de réservation.",
     nameLabel: "Nom",
     tradeLabel: "Métier",
     phoneLabel: "Téléphone",
-    nameRequired: "Saisis ton nom.",
-    saveError: "Impossible d'enregistrer. Réessaie.",
-    clientTitle: "Ajoute ton premier client",
-    clientSub: "Tu pourras ensuite lui envoyer un devis en quelques touches.",
+    nameRequired: "Veuillez saisir votre nom.",
+    saveError: "Impossible d'enregistrer. Veuillez réessayer.",
+    clientTitle: "Ajoutez votre premier client",
+    clientSub: "Vous pourrez ensuite lui envoyer un devis en quelques touches.",
     clientName: "Nom du client",
     clientPhone: "Téléphone (facultatif)",
     clientEmail: "Email (facultatif)",
     clientAdd: "Ajouter ce client",
     clientAdded: "{{name}} a bien été ajouté.",
     emailInvalid: "Cette adresse email semble invalide.",
-    shareTitle: "Partage ta page de réservation",
-    shareSub: "Tes clients réservent un créneau en ligne, sans rien installer.",
+    shareTitle: "Partagez votre page de réservation",
+    shareSub: "Vos clients réservent un créneau en ligne, sans rien installer.",
     shareBtn: "Partager mon lien",
     copyBtn: "Copier le lien",
     copied: "Lien copié",
-    shareMessage: "Réserve un créneau avec moi ici : {{url}}",
-    noLink: "Ton lien de réservation sera disponible dans l'écran Réservation."
+    shareMessage: "Réservez un créneau avec moi ici : {{url}}",
+    noLink: "Votre lien de réservation sera disponible dans l'écran Réservation."
   }
 };

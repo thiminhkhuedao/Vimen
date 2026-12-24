@@ -390,7 +390,9 @@ export default {
     accountLabel: "Account:",
     bankLabel: "Bank:",
     referenceLabel: "Reference:",
-    sortCodeLabel: "Sort code:"
+    sortCodeLabel: "Sort code:",
+    holdToCopyId: "Hold to copy the ID",
+    updateFailed: "Could not update this invoice."
   },
   clients: {
     title: "Clients",
@@ -1232,7 +1234,11 @@ export default {
     vertical: {
       remove: "Remove",
       addItem: "+ Add {{item}}"
-    }
+    },
+    privacyTitle: "Your personal data",
+    privacySub: "Export a copy of your data, or permanently delete your account.",
+    securityTitle: "Account security",
+    securitySub: "Turn on two-factor authentication and manage the devices signed in to your account."
   },
   more: {
     title: "More",
