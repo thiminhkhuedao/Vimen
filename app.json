@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Vimen",
-    "slug": "vimen-app",
+    "slug": "tradie-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
