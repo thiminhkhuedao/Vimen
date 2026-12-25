@@ -1,4 +1,5 @@
 // src/components/GoogleAuthSection.js
+// Boutons de connexion sociale : Google (iPhone et Android) et Apple (iPhone seulement).
 // Nécessite : npx expo install expo-auth-session expo-crypto expo-web-browser react-native-svg
 
 
@@ -34,12 +35,20 @@ function GoogleLogo() {
   );
 }
 
+function AppleLogo() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24">
+      <Path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </Svg>
+  );
+}
+
 export default function GoogleAuthSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const { startSSOFlow } = useSSO();
 
-  const [busy, setBusy]         = useState(false);
+  const [busy, setBusy]         = useState(null); // "oauth_google" | "oauth_apple" | null
   const [error, setError]       = useState("");
   const [pending, setPending]   = useState(null);
   const [username, setUsername] = useState("");
@@ -55,14 +64,17 @@ export default function GoogleAuthSection() {
   const missingMessage = (fields) =>
     t("auth.errors.missingRequirements", { fields: (fields ?? []).join(", ") || t("auth.errors.someFields") });
 
-  async function signInWithGoogle() {
+  // Même parcours pour Google et Apple : seul le « strategy » change.
+  async function signInWith(strategy) {
     if (busy) return;
-    setBusy(true);
+    setBusy(strategy);
     setError("");
     try {
       const { createdSessionId, setActive, signUp } = await startSSOFlow({
-        strategy: "oauth_google",
-        redirectUrl: AuthSession.makeRedirectUri(),
+        strategy,
+        // Adresse de retour PAR DÉFAUT de Clerk ({identifiant du paquet}://callback) : déjà autorisée puisque l'app iOS est enregistrée
+        // dans « Native applications ». Dans Expo Go, makeRedirectUri renvoie automatiquement l'adresse exp:// de Expo Go.
+        redirectUrl: AuthSession.makeRedirectUri({ native: "app.vimen.mobile://callback" }),
       });
 
       if (createdSessionId && setActive) {
@@ -82,9 +94,9 @@ export default function GoogleAuthSection() {
       }
 
     } catch (err) {
-      setError(err?.errors?.[0]?.longMessage || t("auth.errors.googleFailed"));
+      setError(err?.errors?.[0]?.longMessage || (strategy === "oauth_apple" ? t("auth.appleFailed") : t("auth.errors.googleFailed")));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -120,8 +132,8 @@ export default function GoogleAuthSection() {
       </View>
 
       <TouchableOpacity
-        onPress={signInWithGoogle}
-        disabled={busy}
+        onPress={() => signInWith("oauth_google")}
+        disabled={!!busy}
         activeOpacity={0.8}
         style={{
           flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
@@ -129,9 +141,25 @@ export default function GoogleAuthSection() {
           borderRadius: 10, padding: 15, opacity: busy ? 0.6 : 1,
         }}
       >
-        {busy ? <ActivityIndicator color={T.brand} /> : <GoogleLogo />}
+        {busy === "oauth_google" ? <ActivityIndicator color={T.brand} /> : <GoogleLogo />}
         <Text style={{ fontSize: 15, fontWeight: "600", color: T.text }}>{t("auth.continueGoogle")}</Text>
       </TouchableOpacity>
+
+      {/* « Continuer avec Apple » : iPhone seulement (exigence d'Apple quand une autre connexion sociale existe), même taille que Google. */}
+      {Platform.OS === "ios" && (
+        <TouchableOpacity
+          onPress={() => signInWith("oauth_apple")}
+          disabled={!!busy}
+          activeOpacity={0.8}
+          style={{
+            flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 10,
+            backgroundColor: "#000", borderRadius: 10, padding: 15, opacity: busy ? 0.6 : 1,
+          }}
+        >
+          {busy === "oauth_apple" ? <ActivityIndicator color="#fff" /> : <AppleLogo />}
+          <Text style={{ fontSize: 15, fontWeight: "600", color: "#fff" }}>{t("auth.continueApple")}</Text>
+        </TouchableOpacity>
+      )}
 
       {!!error && !pending && (
         <Text style={{ color: T.red, fontSize: 13, marginTop: 10, textAlign: "center" }}>{error}</Text>
@@ -139,7 +167,7 @@ export default function GoogleAuthSection() {
 
       {/* Créer un compte via Google vaut acceptation des conditions : on le dit clairement. */}
       <Text style={{ fontSize: 12, color: T.muted, textAlign: "center", marginTop: 12, lineHeight: 18 }}>
-        {t("auth.googleTermsPrefix")}{" "}
+        {t("auth.socialTermsPrefix")}{" "}
         <Text style={link} onPress={() => router.push("/(screens)/privacy-policy")}>{t("auth.privacyPolicy")}</Text>
         {" "}{t("auth.agreeAnd")}{" "}
         <Text style={link} onPress={() => router.push("/(screens)/terms-of-service")}>{t("auth.termsOfService")}</Text>
