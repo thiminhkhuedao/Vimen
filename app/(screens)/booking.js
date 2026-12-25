@@ -90,6 +90,50 @@ export default function BookingScreen() {
   const declined = bookings.filter(b=>b.status==="declined");
   const bookingUrl = `https://Vimen.app/b/${profile?.booking_slug||t("booking.slugPlaceholder")}`;
 
+  // Réservation en cours d'annulation (bouton désactivé le temps de l'envoi)
+  const [cancellingId, setCancellingId] = useState(null);
+
+  // Annule une réservation acceptée : le serveur change son statut et prévient le client par email
+  function cancelBooking(b) {
+    if (cancellingId) return;
+    const warning = b.deposit_paid
+      ? "\n\n" + L("Un acompte a déjà été reçu : pense à le rembourser.", "A deposit was already received: remember to refund it.")
+      : "";
+    Alert.alert(
+      L("Annuler cette réservation ?", "Cancel this booking?"),
+      L("Le client sera prévenu par email.", "The client will be notified by email.") + warning,
+      [
+        { text: L("Non", "No"), style: "cancel" },
+        {
+          text: L("Annuler la réservation", "Cancel booking"),
+          style: "destructive",
+          onPress: async () => {
+            setCancellingId(b.id);
+            try {
+              const token = await getToken();
+              const { data: result, error: cancelError } = await supabase.functions.invoke("send-booking-cancellation", {
+                body: { bookingRequestId: b.id },
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (cancelError) throw cancelError;
+              if (!result?.success) throw new Error(result?.error ?? "Réponse inattendue du serveur");
+              // La réservation quitte la liste des acceptées, même si la réponse ne contenait pas la ligne à jour
+              setBookings(prev => prev.map(x => x.id === b.id ? { ...x, ...(result.booking ?? {}), status: "declined" } : x));
+              Alert.alert(result?.emailSent === false
+                ? L("Réservation annulée, mais l'email n'a pas pu être envoyé au client.", "Booking cancelled, but the email could not be sent to the client.")
+                : L("Réservation annulée — le client a été prévenu par email.", "Booking cancelled — the client has been notified by email."));
+            } catch (err) {
+              console.error("[BookingScreen] cancel failed:", err);
+              Alert.alert(L("Impossible d'annuler la réservation.", "Could not cancel the booking."));
+            } finally {
+              setCancellingId(null);
+            }
+          },
+        },
+      ],
+    );
+  }
+
   async function markDepositReceived(id) {
     const { data, error } = await supabase
       .from("booking_requests")
@@ -320,7 +364,7 @@ export default function BookingScreen() {
             {accepted.length>0 && (
               <>
                 <Text style={{ fontSize:12, fontWeight:"700", color:T.green, textTransform:"uppercase", letterSpacing:0.5, marginTop:8, marginBottom:10 }}>{t("booking.status.acceptedHeader",{count:accepted.length})}</Text>
-                {accepted.map(b=><BookingCard key={b.id} b={b} t={t} L={L} statusColor={STATUS_COLOR} onMarkDeposit={()=>markDepositReceived(b.id)}/>)}
+                {accepted.map(b=><BookingCard key={b.id} b={b} t={t} L={L} statusColor={STATUS_COLOR} onMarkDeposit={()=>markDepositReceived(b.id)} onCancel={()=>cancelBooking(b)} cancelling={cancellingId===b.id}/>)}
               </>
             )}
             {declined.length>0 && (
@@ -522,7 +566,7 @@ export default function BookingScreen() {
   );
 }
 
-function BookingCard({ b, onAccept, onDecline, onMarkDeposit, t, L, statusColor }) {
+function BookingCard({ b, onAccept, onDecline, onMarkDeposit, onCancel, cancelling, t, L, statusColor }) {
   const isPending = b.status==="pending";
   return (
     <Card style={{ marginBottom:10 }}>
@@ -570,7 +614,17 @@ function BookingCard({ b, onAccept, onDecline, onMarkDeposit, t, L, statusColor 
               ? <Badge color="green">{L("Reçu","Received")}</Badge>
               : <Btn size="sm" variant="ghost" onPress={onMarkDeposit}>{L("Marquer comme reçu","Mark as received")}</Btn>}
           </View>
+          {!b.deposit_paid && b.deposit_due_at && (
+            <Text style={{ fontSize:12, marginTop:4, color: new Date(b.deposit_due_at) < new Date() ? T.red : T.muted }}>
+              {new Date(b.deposit_due_at) < new Date() ? L("Acompte en retard — échéance dépassée le","Deposit overdue — deadline passed on") : L("En attente — à régler avant le","Awaiting deposit — due before")} {new Date(b.deposit_due_at).toLocaleString(undefined, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}
+            </Text>
+          )}
           {b.deposit_paid && b.deposit_paid_at && <Text style={{ fontSize:11, color:T.muted, marginTop:4 }}>{L("Reçu le","Received on")} {fmtDate(b.deposit_paid_at)}</Text>}
+        </View>
+      )}
+      {b.status==="accepted" && (
+        <View style={{ alignItems:"flex-end", marginBottom:10 }}>
+          <Btn size="sm" variant="ghost" onPress={onCancel} disabled={cancelling}>{cancelling ? L("Annulation…","Cancelling…") : L("Annuler la réservation","Cancel booking")}</Btn>
         </View>
       )}
       <Text style={{ fontSize:11, color:T.hint, marginBottom: isPending?10:0 }}>{t("booking.card.received")} {fmtDate(b.created_at)}</Text>
