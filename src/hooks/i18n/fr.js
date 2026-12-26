@@ -1261,7 +1261,7 @@ export default {
       },
       payments: {
         label: "Vimen Pay",
-        desc: "Paiements, transactions, versements"
+        desc: "Coordonnées bancaires pour être payé par virement"
       },
       marketplace: {
         label: "Place de marché",

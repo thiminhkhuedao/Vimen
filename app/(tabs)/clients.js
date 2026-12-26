@@ -209,7 +209,7 @@ export default function ClientsScreen() {
                     </View>
                     <View style={{ alignItems:"flex-end", gap:4 }}>
                       {Number(j.amount)>0 && <Text style={{ fontSize:13, fontWeight:"700" }}>{fmt(j.amount)}</Text>}
-                      <Badge color={j.status==="completed"?"green":"amber"}>{j.status}</Badge>
+                      <Badge color={j.status==="completed"?"green":"amber"}>{t(`jobs.status.${j.status}`)}</Badge>
                     </View>
                   </View>
                 ))}

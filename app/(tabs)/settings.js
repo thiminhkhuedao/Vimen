@@ -305,9 +305,9 @@ export default function SettingsScreen() {
           <View style={{ gap: 24 }}>
             <SecuritySettings />
             <View>
-              <Text style={{ fontSize:15, fontWeight:"700", marginBottom:6 }}>Tes données personnelles</Text>
+              <Text style={{ fontSize:15, fontWeight:"700", marginBottom:6 }}>{t("settings.privacyTitle")}</Text>
               <Text style={{ fontSize:13, color:T.muted, marginBottom:16 }}>
-                Exporte une copie de tes données, ou supprime définitivement ton compte.
+                {t("settings.privacySub")}
               </Text>
               <PrivacyControls />
             </View>

@@ -1261,7 +1261,7 @@ export default {
       },
       payments: {
         label: "Vimen Pay",
-        desc: "Payments, transactions, payouts"
+        desc: "Bank details to get paid by transfer"
       },
       marketplace: {
         label: "Marketplace",
