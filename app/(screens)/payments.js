@@ -12,6 +12,9 @@ import { getTransactions, getPayouts, getStripeConnectUrl, updateProfile } from 
 import { Card, Btn, Badge, EmptyState, Spinner, MetricCard } from "../../src/components/UI";
 import { T, SS, fmt, fmtDate } from "../../src/styles/tokens";
 
+// Paiement par carte (Stripe) : mettre à true quand Stripe Connect sera prêt.
+const CARD_PAYMENTS_ENABLED = false;
+
 const STATUS_COLOR = { completed:"green", pending:"amber", failed:"red", refunded:"gray", paid:"green", in_transit:"blue" };
 
 // Validation IBAN légère (mod-97) — identique à web, juste pour attraper
@@ -60,7 +63,7 @@ export default function PaymentsScreen() {
   const [payouts,      setPayouts]      = useState([]);
   const [loading,      setLoading]      = useState(true);
   const [refreshing,   setRefreshing]   = useState(false);
-  const [tab,          setTab]          = useState("overview");
+  const [tab,          setTab]          = useState(CARD_PAYMENTS_ENABLED ? "overview" : "connect");
   const [isLoading,    setIsLoading]    = useState(false);
   const [pageError,    setPageError]    = useState(null);
 
@@ -182,6 +185,7 @@ export default function PaymentsScreen() {
 
   return (
     <View style={{ flex:1, backgroundColor:T.bg }}>
+      {CARD_PAYMENTS_ENABLED && (
       <View style={{ backgroundColor:T.surface, paddingVertical:12, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={SS.row}>
@@ -194,6 +198,7 @@ export default function PaymentsScreen() {
           </View>
         </ScrollView>
       </View>
+      )}
 
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding:16, paddingBottom:insets.bottom+90 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>load(true)} tintColor={T.brand}/>}>
@@ -321,6 +326,7 @@ export default function PaymentsScreen() {
         {/* CONNECT */}
         {tab==="connect" && (
           <>
+            {CARD_PAYMENTS_ENABLED && (
             <Card>
               <View style={[SS.row, { gap:14, marginBottom:16 }]}>
                 <View style={{ flex:1 }}>
@@ -355,11 +361,12 @@ export default function PaymentsScreen() {
                 </View>
               )}
             </Card>
+            )}
 
             <Card>
               <Text style={{ fontSize:15, fontWeight:"700", marginBottom:6 }}>{t("payments.bankTransfer.title") || "Coordonnées bancaires (RIB)"}</Text>
               <Text style={{ fontSize:13, color:T.muted, marginBottom:16, lineHeight:20 }}>
-                {t("payments.bankTransfer.desc") || "Pas de compte Stripe ? Renseigne ton IBAN pour que tes clients puissent te payer par virement bancaire."}
+                {L("Renseigne ton IBAN pour que tes clients puissent te payer par virement bancaire.", "Add your IBAN so your clients can pay you by bank transfer.")}
               </Text>
 
               <Text style={{ fontSize:12, fontWeight:"600", color:T.muted, marginBottom:4 }}>{t("payments.bankTransfer.holderLabel") || "Titulaire du compte"}</Text>
@@ -395,7 +402,7 @@ export default function PaymentsScreen() {
 
             <Card style={{ backgroundColor:T.surface2, borderWidth:0 }}>
               <Text style={{ fontSize:12, color:T.muted }}>
-                {L("Vimen ne prélève aucune commission sur tes paiements, ni maintenant ni quand le paiement par carte sera disponible.", "Vimen takes no commission on your payments, now or once card payments are available.")}
+                {L("Vimen ne prélève aucune commission sur tes paiements.", "Vimen takes no commission on your payments.")}
               </Text>
             </Card>
           </>
