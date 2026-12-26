@@ -11,7 +11,7 @@ import { getCertifications, createCertification, updateCertification, deleteCert
 import { Card, Btn, Badge, EmptyState, Spinner, Sheet, Field, Input } from "../../src/components/UI";
 import { T, SS, fmtDate } from "../../src/styles/tokens";
 
-const COMMON = [
+const COMMON_EN = [
   { name:"18th Edition Wiring Regulations",         body:"NICEIC / City & Guilds" },
   { name:"NICEIC Approved Contractor",              body:"NICEIC" },
   { name:"Gas Safe Registered",                     body:"Gas Safe Register" },
@@ -20,6 +20,17 @@ const COMMON = [
   { name:"CSCS Card (Electrotechnical)",            body:"CSCS" },
   { name:"Part P Building Regulations",             body:"NAPIT / NICEIC" },
   { name:"First Aid at Work",                       body:"HSE" },
+];
+
+const COMMON_FR = [
+  { name:"RGE (Reconnu Garant de l'Environnement)", body:"Qualibat / Qualit'EnR / Qualifelec" },
+  { name:"Qualification Qualibat",                  body:"Qualibat" },
+  { name:"Qualification Qualifelec",                body:"Qualifelec" },
+  { name:"Habilitation électrique",                 body:"Organisme de formation" },
+  { name:"Professionnel du gaz (PG)",               body:"Qualigaz / Qualibat" },
+  { name:"Qualification IRVE (bornes de recharge)", body:"Qualifelec / Qualit'EnR / AFNOR" },
+  { name:"CACES R486 (nacelles)",                   body:"Organisme certifié CACES" },
+  { name:"Sauveteur Secouriste du Travail (SST)",   body:"INRS" },
 ];
 
 function daysUntil(d) {
@@ -37,7 +48,8 @@ function ExpiryBadge({ expiry, t }) {
 }
 
 export default function CertificationsScreen() {
-  const { t }       = useTranslation();
+  const { t, lang } = useTranslation();
+  const COMMON      = lang === "fr" ? COMMON_FR : COMMON_EN;
   const insets      = useSafeAreaInsets();
   const { profile } = useProfile();
   const [certs,    setCerts]    = useState([]);
@@ -155,7 +167,7 @@ export default function CertificationsScreen() {
                     <Text style={{ fontSize:12, color:T.muted }}>
                       {c.issuing_body}{c.cert_number?` · ${c.cert_number}`:""}
                     </Text>
-                    {c.expiry_date && <Text style={{ fontSize:12, color:T.muted, marginTop:2 }}>{t("certifications.expiresOn", { date: new Date(c.expiry_date).toLocaleDateString("en-GB",{month:"short",year:"numeric"}) })}</Text>}
+                    {c.expiry_date && <Text style={{ fontSize:12, color:T.muted, marginTop:2 }}>{t("certifications.expiresOn", { date: new Date(c.expiry_date).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB",{month:"short",year:"numeric"}) })}</Text>}
                   </View>
                   <View style={{ alignItems:"flex-end", gap:8 }}>
                     <ExpiryBadge expiry={c.expiry_date} t={t}/>
