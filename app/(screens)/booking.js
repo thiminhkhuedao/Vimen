@@ -321,11 +321,7 @@ export default function BookingScreen() {
 
   return (
     <View style={{ flex:1, backgroundColor:T.bg }}>
-      <View style={{ backgroundColor:T.surface, paddingTop:insets.top+8, paddingBottom:14, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
-        <View style={[SS.spaceBetween, { marginBottom:14 }]}>
-          <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("booking.title")}</Text>
-          <Btn size="sm" onPress={shareLink}>{t("booking.sharePage")}</Btn>
-        </View>
+      <View style={{ backgroundColor:T.surface, paddingVertical:12, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={[SS.row, { backgroundColor:T.surface2, borderRadius:T.r.md, padding:3 }]}>
             {TABS.map(([id,label])=>(
@@ -345,12 +341,12 @@ export default function BookingScreen() {
           <>
             {/* Booking URL card */}
             <TouchableOpacity onPress={openPreview}
-              style={{ backgroundColor:T.black, borderRadius:T.r.lg, padding:16, marginBottom:14, flexDirection:"row", alignItems:"center", justifyContent:"space-between" }}>
+              style={{ backgroundColor:T.surface, borderWidth:1, borderColor:T.border, borderRadius:T.r.lg, padding:16, marginBottom:14, flexDirection:"row", alignItems:"center", justifyContent:"space-between" }}>
               <View style={{ flex:1 }}>
-                <Text style={{ fontWeight:"700", color:"#fff", marginBottom:2 }}>{t("booking.pageLive")}</Text>
-                <Text style={{ fontSize:12, color:"rgba(255,255,255,0.45)" }} numberOfLines={1}>{bookingUrl}</Text>
+                <Text style={{ fontWeight:"700", color:T.brand, marginBottom:2 }}>{t("booking.pageLive")}</Text>
+                <Text style={{ fontSize:12, color:T.muted }} numberOfLines={1}>{bookingUrl}</Text>
               </View>
-              <Btn variant="white" size="sm" onPress={shareLink}>{t("booking.share")}</Btn>
+              <Btn size="sm" onPress={shareLink}>{t("booking.share")}</Btn>
             </TouchableOpacity>
 
             {bookings.length===0 && <EmptyState message={t("booking.emptyState")}/>}
