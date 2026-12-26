@@ -481,12 +481,12 @@ export default function BookingScreen() {
                     borderWidth:1, borderColor: avail[i]?.enabled ? T.brand : T.border,
                   }}>
                     <Toggle value={avail[i]?.enabled ?? false} onValueChange={() => toggleDay(i)} />
-                    <Text style={{ width:90, fontSize:13, fontWeight:"600", color: avail[i]?.enabled ? T.brand : T.muted }}>{dayName}</Text>
+                    <Text style={{ width:80, fontSize:13, fontWeight:"600", color: avail[i]?.enabled ? T.brand : T.muted }}>{dayName}</Text>
                     {avail[i]?.enabled ? (
                       <View style={{ flexDirection:"row", alignItems:"center", gap:6, flex:1 }}>
-                        <Input value={avail[i].start_time} onChangeText={v=>setDayTime(i,"start_time",v)} placeholder="09:00" style={{ flex:1 }} />
+                        <Input value={avail[i].start_time} onChangeText={v=>setDayTime(i,"start_time",v)} placeholder="09:00" style={{ flex:1, paddingHorizontal:4, textAlign:"center" }} />
                         <Text style={{ fontSize:12, color:T.muted }}>{t("booking.to") || "to"}</Text>
-                        <Input value={avail[i].end_time} onChangeText={v=>setDayTime(i,"end_time",v)} placeholder="18:00" style={{ flex:1 }} />
+                        <Input value={avail[i].end_time} onChangeText={v=>setDayTime(i,"end_time",v)} placeholder="18:00" style={{ flex:1, paddingHorizontal:4, textAlign:"center" }} />
                       </View>
                     ) : (
                       <Text style={{ fontSize:12, color:T.muted }}>{t("booking.unavailable") || "Unavailable"}</Text>
