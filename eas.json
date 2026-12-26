@@ -12,7 +12,11 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "environment": "production",
+      "env": {
+      "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+    }
     }
   },
   "submit": {
