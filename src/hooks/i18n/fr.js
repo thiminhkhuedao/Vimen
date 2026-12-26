@@ -3,7 +3,7 @@
 export default {
   common: {
     save: "Enregistrer",
-    saveChanges: "Save changes",
+    saveChanges: "Enregistrer les modifications",
     cancel: "Annuler",
     delete: "Supprimer",
     edit: "Modifier",
@@ -105,6 +105,8 @@ export default {
       invalidCode: "Code invalide",
       googleFailed: "Échec de la connexion avec Google. Veuillez réessayer."
     },
+    continueApple: "Continuer avec Apple",
+    socialTermsPrefix: "En continuant, vous acceptez la",
     continueGoogle: "Continuer avec Google",
     orDivider: "OU",
     googleTermsPrefix: "En continuant avec Google, vous acceptez la",
@@ -176,8 +178,8 @@ export default {
       cancelled: "annulé"
     },
     newJobShort: "Nouveau job",
-    scheduledTab: "Programmés ({count})",
-    completedTab: "Terminés ({count})",
+    scheduledTab: "Programmés ({{count}})",
+    completedTab: "Terminés ({{count}})",
     loadErrorRetry: "Impossible de charger vos jobs — appuyez pour réessayer",
     noCompletedYet: "Aucun job terminé pour le moment",
     hoursShort: "h",
@@ -359,7 +361,7 @@ export default {
     emailShort: "Email",
     paymentLinkShort: "Lien de paiement",
     emailedTitle:"Facture envoyée",
-    emailedSentTo: "Envoyée à {email}",
+    emailedSentTo: "Envoyée à {{email}}",
     emailFailedTitle: "Échec de l'envoi",
     createInvoiceButton: "Créer la facture",
     clientLabel: "Client",
@@ -406,9 +408,9 @@ export default {
     notes: "Notes",
     jobs: "{{count}} mission(s)",
     invoices: "{{count}} facture(s)",
-    jobsCount: "{count} jobs",
+    jobsCount: "{{count}} jobs",
     clientSheetTitle: "Client",
-    jobsAndEarned: "{count} jobs · {earned} gagnés",
+    jobsAndEarned: "{{count}} jobs · {{earned}} gagnés",
     loadErrorRetry: "Impossible de charger vos clients — appuyez pour réessayer",
     fullNameRequired: "Nom complet *",
     saving: "Enregistrement…",
@@ -424,7 +426,7 @@ export default {
     notesLabel: "Notes",
     addClient: "Ajouter un client",
     editClient: "Modifier le client",
-    deleteConfirmTitle: "Supprimer {name} ?",
+    deleteConfirmTitle: "Supprimer {{name}} ?",
     deleteConfirmMessage: "La fiche client sera supprimée.",
     clientsLabel: "clients",
     upgradeBtn: "Passer Pro",
@@ -486,10 +488,10 @@ export default {
     share: "Partager",
     emptyState: "Aucune demande de réservation pour le moment. Partagez votre page pour commencer à en recevoir.",
     slugPlaceholder: "votrenom",
-    shareMessage: "Réservez en ligne : {url}",
+    shareMessage: "Réservez en ligne : {{url}}",
     tabs: {
       requests: "Demandes",
-      requestsWithCount: "Demandes ({count})",
+      requestsWithCount: "Demandes ({{count}})",
       preview: "Aperçu",
       options: "Options",
       settings: "Paramètres de la page"
@@ -498,9 +500,9 @@ export default {
       pending: "en attente",
       accepted: "acceptée",
       declined: "refusée",
-      pendingHeader: "En attente — {count}",
-      acceptedHeader: "Acceptées — {count}",
-      declinedHeader: "Refusées — {count}"
+      pendingHeader: "En attente — {{count}}",
+      acceptedHeader: "Acceptées — {{count}}",
+      declinedHeader: "Refusées — {{count}}"
     },
     card: {
       preferred: "Préférence",
@@ -826,7 +828,7 @@ export default {
       intro: "Choisissez un chantier terminé, puis partagez un message prêt à envoyer pour demander un avis à votre client, avec un lien direct vers votre page Google.",
       completedJobLabel: "Chantier terminé",
       selectJobPlaceholder: "Sélectionner un chantier…",
-      cancel: "Cancel"
+      cancel: "Annuler"
     },
     manualModal: {
       title: "Ajouter un avis manuellement",
@@ -972,9 +974,9 @@ export default {
       expiryDate: "Date d'expiration"
     },
     placeholders: {
-      name: "ex. 18th Edition Wiring Regulations",
-      issuingBody: "ex. NICEIC",
-      certNumber: "ex. NIC-2024-18E-77821",
+      name: "ex. Qualification Qualifelec",
+      issuingBody: "ex. Qualifelec",
+      certNumber: "ex. 12345",
       dateFormat: "AAAA-MM-JJ"
     },
     alerts: {
@@ -1233,7 +1235,7 @@ export default {
     },
     vertical: {
       remove: "Supprimer",
-      addItem: "+ Ajouter {item}"
+      addItem: "+ Ajouter {{item}}"
     },
     privacySub: "Exportez une copie de vos données, ou supprimez définitivement votre compte.",
     privacyTitle: "Vos données personnelles",
@@ -1271,7 +1273,7 @@ export default {
       },
       referrals: {
         label: "Parrainage",
-        desc: "Parrainez un artisan, obtenez 2 mois offerts"
+        desc: "Invitez un artisan sur Vimen"
       },
       booking: {
         label: "Page de réservation",

@@ -105,6 +105,8 @@ export default {
       invalidCode: "Invalid code",
       googleFailed: "Google sign-in failed. Please try again."
     },
+    continueApple: "Continue with Apple",
+    socialTermsPrefix: "By continuing, you accept the",
     continueGoogle: "Continue with Google",
     orDivider: "OR",
     googleTermsPrefix: "By continuing with Google, you accept the",
@@ -611,8 +613,8 @@ export default {
         total: "Total",
         totalNote: "On a €500 invoice = €17"
       },
-      syncSuccess: "Synchronisation effectuée",
-      syncBtn: "Synchroniser",
+      syncSuccess: "Sync complete",
+      syncBtn: "Sync",
       connectAccountBtn: "Connect Stripe account",
       connectedBody: "Your payouts are handled via Stripe. You can update your bank details and view fee breakdowns directly from your Stripe dashboard.",
       connectedDesc: "Your account is connected and ready to process payments.",
@@ -677,22 +679,22 @@ export default {
       notConnected: "Not connected"
     },
     errors: {
-      connectFailedWhat: "Impossible de démarrer la connexion Stripe",
-      connectFailedWhy: "Le service de paiement est temporairement indisponible",
-      connectFailedAction: "Vérifie ta connexion et réessaie",
-      syncFailedWhat: "Impossible de synchroniser le compte",
-      syncFailedWhy: "Le service de paiement est temporairement indisponible",
-      syncFailedAction: "Réessaie dans quelques instants"
+      connectFailedWhat: "Could not start the Stripe connection",
+      connectFailedWhy: "The payment service is temporarily unavailable",
+      connectFailedAction: "Check your connection and try again",
+      syncFailedWhat: "Could not sync the account",
+      syncFailedWhy: "The payment service is temporarily unavailable",
+      syncFailedAction: "Try again in a moment"
     },
-    copied: "Identifiant copié",
+    copied: "ID copied",
     bankTransfer: {
-      invalidIban: "Cet IBAN ne semble pas valide, vérifie-le.",
-      saveFailed: "Échec de l'enregistrement, réessaie",
-      saved: "Coordonnées bancaires enregistrées",
-      title: "Coordonnées bancaires (RIB)",
-      desc: "Pas de compte Stripe ? Renseigne ton IBAN pour que tes clients puissent te payer par virement bancaire.",
-      holderLabel: "Titulaire du compte",
-      holderPlaceholder: "ex. Jean Dupont"
+      invalidIban: "This IBAN doesn't look valid, please check it.",
+      saveFailed: "Could not save, try again",
+      saved: "Bank details saved",
+      title: "Bank details",
+      desc: "Add your IBAN so your clients can pay you by bank transfer.",
+      holderLabel: "Account holder",
+      holderPlaceholder: "e.g. Jane Smith"
     },
     holdToCopyId: "Hold to copy ID",
     comingSoonTitle: "Coming soon",
@@ -1211,7 +1213,7 @@ export default {
       notifs: "Alerts",
       plan: "Plan",
       language: "Language",
-      privacy: "Confidentialité"
+      privacy: "Privacy & Security"
     },
     notifs: {
       title: "Notifications",
@@ -1271,7 +1273,7 @@ export default {
       },
       referrals: {
         label: "Referrals",
-        desc: "Refer a trade, get 2 months free"
+        desc: "Invite a tradesperson to Vimen"
       },
       booking: {
         label: "Booking page",
