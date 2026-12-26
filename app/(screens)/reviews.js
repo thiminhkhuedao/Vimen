@@ -97,7 +97,7 @@ export default function ReviewsScreen() {
       rating: form.rating,
       title: form.title,
       body: form.body,
-      verified: true,
+      verified: false, // saisi par le pro : pas un avis vérifié
     });
     setSavingManual(false);
     if (error) {
