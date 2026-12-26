@@ -99,9 +99,8 @@ export default function CertificationsScreen() {
 
   return (
     <View style={{ flex:1, backgroundColor:T.bg }}>
-      <View style={{ backgroundColor:T.surface, paddingTop:insets.top+8, paddingBottom:14, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
-        <View style={SS.spaceBetween}>
-          <Text style={{ fontSize:22, fontWeight:"900", color:T.text, letterSpacing:-0.5 }}>{t("certifications.title")}</Text>
+      <View style={{ backgroundColor:T.surface, paddingVertical:12, paddingHorizontal:20, borderBottomWidth:1, borderBottomColor:T.border }}>
+        <View style={{ alignItems:"flex-end" }}>
           <Btn size="sm" onPress={()=>openAdd()}>{t("certifications.addButton")}</Btn>
         </View>
       </View>
