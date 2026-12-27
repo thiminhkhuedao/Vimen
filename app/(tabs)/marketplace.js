@@ -3,15 +3,16 @@
 // Parité avec MarketplacePage.jsx (web) 
 
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@clerk/clerk-expo";
 import { useProfile } from "../../src/hooks/useProfile";
 import {
   getListings, getMyListings, createListing, updateListing,
-  deleteListing, expressInterest,
+  deleteListing, expressInterest, reportListing, blockPoster, getModeration,
 } from "../../src/lib/db";
 import { checkRateLimit } from "../../src/lib/security";
+import { hasBannedWords } from "../../src/lib/moderation";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 import {
   Card, Btn, Badge, EmptyState, Spinner, Sheet, Field, Input,
@@ -21,6 +22,7 @@ import { T, SS, fmt } from "../../src/styles/tokens";
 import { VERTICALS } from "../../src/lib/professions";
 
 const PAGE_SIZE = 24;
+const SUPPORT_EMAIL = "contact@vimen.com"; 
 const MATERIAL_CATEGORIES = ["Electrical", "Plumbing", "General", "Safety", "Tools", "Other"];
 const MATERIAL_CONDITIONS = ["New", "Like new", "Used", "For parts"];
 
@@ -58,6 +60,20 @@ export default function MarketplaceScreen() {
   const [postForm,  setPostForm]  = useState({});
   const [intForm,   setIntForm]   = useState({ name: "", email: "", phone: "", message: "" });
   const [error, setError] = useState(null);
+  const [moderation, setModeration] = useState({ reports: [], blocks: [] });
+  const [rulesAccepted, setRulesAccepted] = useState(false);
+  const L = (fr, en) => (lang === "fr" ? fr : en);
+
+  useEffect(() => {
+    if (profile?.id) getModeration(profile.id).then(setModeration);
+  }, [profile?.id]);
+
+  // Une annonce signalée, ou d'un auteur bloqué, n'est plus affichée à cet utilisateur
+  const isHidden = (l) =>
+    moderation.reports.some(r => r.listing_id === l.id) ||
+    moderation.blocks.some(b =>
+      (b.blocked_id && b.blocked_id === l.profile_id) ||
+      (b.blocked_email && b.blocked_email === l.contact_email?.trim().toLowerCase()));
 
   const TYPE_META = {
     demand:      { label: t("marketplace.typeDemand"),      color: T.blueBg,  text: T.blue  },
@@ -108,7 +124,8 @@ export default function MarketplaceScreen() {
   }, [view, load, loadMine]);
 
   // Filtre texte côté client, comme sur web (search ne va pas au serveur)
-  const displayed = listings.filter(l =>
+  const visible = listings.filter(l => !isHidden(l));
+  const displayed = visible.filter(l =>
     !search ||
     l.title?.toLowerCase().includes(search.toLowerCase()) ||
     l.description?.toLowerCase().includes(search.toLowerCase()) ||
@@ -123,6 +140,14 @@ export default function MarketplaceScreen() {
     }
     if (!postForm.contact_email) {
       Alert.alert(t("marketplace.toast.requiredContact") || "Contact email is required.");
+      return;
+    }
+    if (hasBannedWords(postForm.title, postForm.description, postForm.business_type, postForm.experience_req)) {
+      Alert.alert(L("Annonce refusée", "Listing rejected"), L("Ton texte contient des termes interdits.", "Your text contains prohibited words."));
+      return;
+    }
+    if (!rulesAccepted) {
+      Alert.alert(L("Accepte les règles pour publier.", "Please accept the rules to post."));
       return;
     }
     setSaving(true);
@@ -179,6 +204,10 @@ export default function MarketplaceScreen() {
       Alert.alert(t("marketplace.nameEmailRequired") || "Name and email are required.");
       return;
     }
+    if (hasBannedWords(intForm.message)) {
+      Alert.alert(L("Ton message contient des termes interdits.", "Your message contains prohibited words."));
+      return;
+    }
     setSaving(true);
     const rateLimitMsg = await checkRateLimit("booking_request", { identifier: intForm.email.trim() });
     if (rateLimitMsg) { setSaving(false); Alert.alert(rateLimitMsg); return; }
@@ -187,6 +216,38 @@ export default function MarketplaceScreen() {
     setInterestOpen(false);
     setDetail(null);
     Alert.alert(t("marketplace.interestSentTitle") || "Sent!", t("marketplace.interestSentMessage") || "The poster will get back to you.");
+  }
+
+  function handleReport(listing) {
+    const send = async (reason) => {
+      const { error: err } = await reportListing(profile.id, listing, reason);
+      if (err) { Alert.alert(L("Le signalement n'a pas pu être envoyé.", "The report could not be sent.")); return; }
+      setModeration(p => ({ ...p, reports: [...p.reports, { listing_id: listing.id }] }));
+      setDetail(null);
+      Alert.alert(L("Merci", "Thank you"), L("Annonce masquée. Nous l'examinons sous 24 h.", "Listing hidden. We review reports within 24 hours."));
+    };
+    Alert.alert(L("Signaler cette annonce", "Report this listing"), undefined, [
+      { text: L("Arnaque ou fraude", "Scam or fraud"), onPress: () => send("scam") },
+      { text: L("Contenu offensant", "Offensive content"), onPress: () => send("offensive") },
+      { text: L("Spam", "Spam"), onPress: () => send("spam") },
+      { text: L("Annuler", "Cancel"), style: "cancel" },
+    ]);
+  }
+
+  function handleBlock(listing) {
+    Alert.alert(
+      L("Bloquer cet auteur ?", "Block this user?"),
+      L("Tu ne verras plus ses annonces.", "You will no longer see their listings."),
+      [
+        { text: L("Annuler", "Cancel"), style: "cancel" },
+        { text: L("Bloquer", "Block"), style: "destructive", onPress: async () => {
+          const { error: err } = await blockPoster(profile.id, listing);
+          if (err) { Alert.alert(L("Le blocage a échoué.", "Blocking failed.")); return; }
+          setModeration(p => ({ ...p, blocks: [...p.blocks, { blocked_id: listing.profile_id, blocked_email: listing.contact_email?.trim().toLowerCase() }] }));
+          setDetail(null);
+        } },
+      ],
+    );
   }
 
   async function handleDelete() {
@@ -271,10 +332,10 @@ export default function MarketplaceScreen() {
       >
         {view === "browse" && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-            <MetricCard label={t("marketplace.stats.activeDemands") || "Demands"} value={listings.filter(l => l.type === "demand").length} />
-            <MetricCard label={t("marketplace.stats.businessesForSale") || "For sale"} value={listings.filter(l => l.type === "sale").length} />
-            <MetricCard label={t("marketplace.stats.recruitmentPosts") || "Hiring"} value={listings.filter(l => l.type === "recruitment").length} />
-            <MetricCard label={t("marketplace.stats.materialsForSale") || "Materials"} value={listings.filter(l => l.type === "materials").length} />
+            <MetricCard label={t("marketplace.stats.activeDemands") || "Demands"} value={visible.filter(l => l.type === "demand").length} />
+            <MetricCard label={t("marketplace.stats.businessesForSale") || "For sale"} value={visible.filter(l => l.type === "sale").length} />
+            <MetricCard label={t("marketplace.stats.recruitmentPosts") || "Hiring"} value={visible.filter(l => l.type === "recruitment").length} />
+            <MetricCard label={t("marketplace.stats.materialsForSale") || "Materials"} value={visible.filter(l => l.type === "materials").length} />
           </View>
         )}
 
@@ -340,6 +401,10 @@ export default function MarketplaceScreen() {
             {t("marketplace.loadMore") || "Load more"}
           </Btn>
         )}
+
+        <TouchableOpacity onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} style={{ marginTop: 18, alignItems: "center" }}>
+          <Text style={{ fontSize: 12, color: T.muted }}>{L("Un problème ? Contacte-nous : ", "A problem? Contact us: ")}{SUPPORT_EMAIL}</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Listing detail sheet */}
@@ -364,6 +429,12 @@ export default function MarketplaceScreen() {
                 {t("marketplace.imInterested")}
               </Btn>
             </View>
+            {profile?.id && detail.profile_id !== profile.id && (
+              <View style={[SS.row, { gap: 8, marginTop: 10 }]}>
+                <Btn size="sm" variant="ghost" style={{ flex: 1 }} onPress={() => handleReport(detail)}>{L("Signaler", "Report")}</Btn>
+                <Btn size="sm" variant="danger" style={{ flex: 1 }} onPress={() => handleBlock(detail)}>{L("Bloquer l'auteur", "Block user")}</Btn>
+              </View>
+            )}
           </>
         )}
       </Sheet>
@@ -469,6 +540,13 @@ export default function MarketplaceScreen() {
             <Field label={t("marketplace.contactMethodLabel") || "Preferred contact method"}>
               <SelectPicker value={postForm.contact_method ?? "both"} options={["both", "email", "phone"]} onChange={v => setPostForm(p => ({ ...p, contact_method: v }))} />
             </Field>
+            <View style={[SS.row, { gap: 10, marginVertical: 10, alignItems: "center" }]}>
+              <Toggle value={rulesAccepted} onValueChange={setRulesAccepted} />
+              <Text style={{ flex: 1, fontSize: 12, color: T.muted, lineHeight: 17 }}>
+                {L("J'accepte les règles : aucun contenu illégal, trompeur, haineux ou sexuel. Les annonces et comptes abusifs sont supprimés.",
+                   "I accept the rules: no illegal, misleading, hateful or sexual content. Abusive listings and accounts are removed.")}
+              </Text>
+            </View>
             <View style={[SS.row, { gap: 10, marginTop: 8 }]}>
               <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(2)}>{t("common.back") || "Back"}</Btn>
               <Btn style={{ flex: 1 }} onPress={handlePost} disabled={saving}>

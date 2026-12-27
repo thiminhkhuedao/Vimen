@@ -331,3 +331,31 @@ export const getPayouts = (profileId) =>
 ══════════════════════════════════════════════════ */
 export const updatePushToken = (profileId, token) =>
   handle(supabase.from("profiles").update({ push_token: token }).eq("id", profileId));
+
+/* ══════════════════════════════════════════════════
+   MODÉRATION MARKETPLACE (tables : voir moderation.sql)
+══════════════════════════════════════════════════ */
+// 23505 = déjà enregistré : on considère que c'est réussi
+const ignoreDuplicate = async (query) => {
+  const { error } = await query;
+  if (error && error.code !== "23505") console.error("[db]", error.message);
+  return { error: error && error.code !== "23505" ? error : null };
+};
+
+export const reportListing = (reporterId, listing, reason) =>
+  ignoreDuplicate(supabase.from("listing_reports").insert({ reporter_id: reporterId, listing_id: listing.id, reason }));
+
+export const blockPoster = (blockerId, listing) =>
+  ignoreDuplicate(supabase.from("user_blocks").insert({
+    blocker_id: blockerId,
+    blocked_id: listing.profile_id ?? null,
+    blocked_email: listing.contact_email?.trim().toLowerCase() || null,
+  }));
+
+export const getModeration = async (profileId) => {
+  const [reports, blocks] = await Promise.all([
+    handle(supabase.from("listing_reports").select("listing_id").eq("reporter_id", profileId)),
+    handle(supabase.from("user_blocks").select("blocked_id,blocked_email").eq("blocker_id", profileId)),
+  ]);
+  return { reports: reports.data ?? [], blocks: blocks.data ?? [] };
+};
