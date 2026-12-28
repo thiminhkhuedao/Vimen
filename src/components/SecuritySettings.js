@@ -1,12 +1,5 @@
 // src/components/SecuritySettings.js
 //
-// Équivalent mobile de SecuritySettings.jsx (web), qui lui embarquait le
-// composant tout-fait <UserProfile /> de Clerk. Ce composant n'existe pas
-// en version Expo/React Native — il faut construire l'interface à la main
-// avec les primitives de @clerk/clerk-expo :
-//   - user.createTOTP() / user.verifyTOTP() / user.disableTOTP() pour le 2FA
-//   - user.getSessions() puis session.revoke() pour les appareils connectés
-//
 // Nécessite : npx expo install react-native-qr-svg
 
 import { useState, useEffect, useCallback } from "react";
@@ -15,9 +8,15 @@ import { useUser, useAuth } from "@clerk/clerk-expo";
 import { QrCodeSvg } from "react-native-qr-svg";
 import { Card, Btn, Sheet, Badge } from "./UI";
 import { T, SS } from "../styles/tokens";
+import { useTranslation } from "../hooks/i18n/index.js";
+
+// Masqué tant que l'activation ne fonctionne pas
+const TWO_FACTOR_ENABLED = false;
 
 export default function SecuritySettings() {
   const { user } = useUser();
+  const { lang } = useTranslation();
+  const L = (fr, en) => (lang === "fr" ? fr : en);
   const { sessionId: currentSessionId } = useAuth();
 
   const [totpSheet, setTotpSheet]   = useState(false);
@@ -52,7 +51,7 @@ export default function SecuritySettings() {
       setTotp(resource);
     } catch (err) {
       console.error("[SecuritySettings] createTOTP failed:", err);
-      Alert.alert("Impossible de démarrer l'activation du 2FA. Réessaie.");
+      Alert.alert(L("Impossible de démarrer l'activation du 2FA. Réessaie.", "Could not start 2FA setup. Try again."));
       setTotpSheet(false);
     }
   }
@@ -65,26 +64,26 @@ export default function SecuritySettings() {
       setVerifying(false);
       setTotpSheet(false);
       setTotp(null);
-      Alert.alert("2FA activé", "La double authentification est maintenant active sur ton compte.");
+      Alert.alert(L("2FA activé", "2FA enabled"), L("La double authentification est maintenant active sur ton compte.", "Two-factor authentication is now active."));
     } catch (err) {
       setVerifying(false);
-      Alert.alert("Code invalide", "Vérifie le code affiché dans ton application d'authentification et réessaie.");
+      Alert.alert(L("Code invalide", "Invalid code"), L("Vérifie le code affiché dans ton application d'authentification et réessaie.", "Check the code in your authenticator app and try again."));
     }
   }
 
   function confirmDisable() {
     Alert.alert(
-      "Désactiver le 2FA ?",
-      "Ton compte sera moins protégé — un mot de passe seul suffira à s'y connecter.",
+      L("Désactiver le 2FA ?", "Disable 2FA?"),
+      L("Ton compte sera moins protégé : un mot de passe seul suffira pour s'y connecter.", "Your account will be less protected: a password alone will be enough to sign in."),
       [
         { text: "Annuler", style: "cancel" },
         {
-          text: "Désactiver", style: "destructive", onPress: async () => {
+          text: L("Désactiver", "Disable"), style: "destructive", onPress: async () => {
             setDisabling(true);
             try {
               await user.disableTOTP();
             } catch (err) {
-              Alert.alert("Impossible de désactiver le 2FA pour le moment.");
+              Alert.alert(L("Impossible de désactiver le 2FA pour le moment.", "Could not disable 2FA right now."));
             }
             setDisabling(false);
           },
@@ -95,18 +94,18 @@ export default function SecuritySettings() {
 
   function confirmRevoke(session) {
     Alert.alert(
-      "Déconnecter cet appareil ?",
-      `${session.latestActivity?.deviceType || "Cet appareil"} sera immédiatement déconnecté de ton compte.`,
+      L("Déconnecter cet appareil ?", "Sign out this device?"),
+      `${session.latestActivity?.deviceType || L("Cet appareil", "This device")} ${L("sera immédiatement déconnecté de ton compte.", "will be signed out of your account immediately.")}`,
       [
         { text: "Annuler", style: "cancel" },
         {
-          text: "Déconnecter", style: "destructive", onPress: async () => {
+          text: L("Déconnecter", "Sign out"), style: "destructive", onPress: async () => {
             setRevokingId(session.id);
             try {
               await session.revoke();
               setSessions(prev => prev.filter(s => s.id !== session.id));
             } catch {
-              Alert.alert("Impossible de déconnecter cet appareil pour le moment.");
+              Alert.alert(L("Impossible de déconnecter cet appareil pour le moment.", "Could not sign out this device right now."));
             }
             setRevokingId(null);
           },
@@ -117,48 +116,50 @@ export default function SecuritySettings() {
 
   return (
     <View style={{ gap: 16 }}>
-      <Card>
-        <View style={[SS.spaceBetween, { marginBottom: 6 }]}>
-          <Text style={{ fontSize: 15, fontWeight: "700" }}>Double authentification (2FA)</Text>
-          <Badge color={twoFactorEnabled ? "green" : "gray"}>{twoFactorEnabled ? "Activé" : "Désactivé"}</Badge>
-        </View>
-        <Text style={{ fontSize: 13, color: T.muted, marginBottom: 16 }}>
-          Ajoute une vérification par code à usage unique (via une app comme Google Authenticator) en plus de ton mot de passe.
-        </Text>
-        {twoFactorEnabled ? (
-          <Btn variant="danger" onPress={confirmDisable} disabled={disabling}>
-            {disabling ? "Désactivation..." : "Désactiver le 2FA"}
-          </Btn>
-        ) : (
-          <Btn onPress={startTotpEnrollment}>Activer le 2FA</Btn>
-        )}
-      </Card>
+      {TWO_FACTOR_ENABLED && (
+        <Card>
+          <View style={[SS.spaceBetween, { marginBottom: 6 }]}>
+            <Text style={{ fontSize: 15, fontWeight: "700" }}>{L("Double authentification (2FA)", "Two-factor authentication (2FA)")}</Text>
+            <Badge color={twoFactorEnabled ? "green" : "gray"}>{twoFactorEnabled ? L("Activé", "On") : L("Désactivé", "Off")}</Badge>
+          </View>
+          <Text style={{ fontSize: 13, color: T.muted, marginBottom: 16 }}>
+            {L("Ajoute une vérification par code à usage unique (via une app comme Google Authenticator) en plus de ton mot de passe.", "Add a one-time code check (with an app such as Google Authenticator) on top of your password.")}
+          </Text>
+          {twoFactorEnabled ? (
+            <Btn variant="danger" onPress={confirmDisable} disabled={disabling}>
+              {disabling ? L("Désactivation...", "Disabling...") : L("Désactiver le 2FA", "Disable 2FA")}
+            </Btn>
+          ) : (
+            <Btn onPress={startTotpEnrollment}>{L("Activer le 2FA", "Enable 2FA")}</Btn>
+          )}
+        </Card>
+      )}
 
       <Card>
-        <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 6 }}>Appareils connectés</Text>
+        <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 6 }}>{L("Appareils connectés", "Signed-in devices")}</Text>
         <Text style={{ fontSize: 13, color: T.muted, marginBottom: 16 }}>
-          Si tu ne reconnais pas un appareil dans cette liste, déconnecte-le immédiatement.
+          {L("Si tu ne reconnais pas un appareil dans cette liste, déconnecte-le immédiatement.", "If you do not recognise a device in this list, sign it out right away.")}
         </Text>
         {sessions === null ? (
           <ActivityIndicator color={T.brand} />
         ) : sessions.length === 0 ? (
-          <Text style={{ fontSize: 13, color: T.muted }}>Aucune session active trouvée.</Text>
+          <Text style={{ fontSize: 13, color: T.muted }}>{L("Aucune session active trouvée.", "No active sessions found.")}</Text>
         ) : (
           sessions.map(s => (
             <View key={s.id} style={[SS.spaceBetween, { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: T.border }]}>
               <View style={{ flex: 1, marginRight: 12 }}>
                 <Text style={{ fontSize: 14, fontWeight: "600" }}>
-                  {s.latestActivity?.deviceType || "Appareil inconnu"}
-                  {s.id === currentSessionId ? "  (cet appareil)" : ""}
+                  {s.latestActivity?.deviceType || L("Appareil inconnu", "Unknown device")}
+                  {s.id === currentSessionId ? L("  (cet appareil)", "  (this device)") : ""}
                 </Text>
                 <Text style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>
-                  {[s.latestActivity?.city, s.latestActivity?.country].filter(Boolean).join(", ") || "Localisation inconnue"}
-                  {"  ·  "}Actif {s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleDateString() : "récemment"}
+                  {[s.latestActivity?.city, s.latestActivity?.country].filter(Boolean).join(", ") || L("Localisation inconnue", "Unknown location")}
+                  {"  ·  "}{L("Actif", "Active")} {s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB") : L("récemment", "recently")}
                 </Text>
               </View>
               {s.id !== currentSessionId && (
                 <Btn size="sm" variant="danger" onPress={() => confirmRevoke(s)} disabled={revokingId === s.id}>
-                  {revokingId === s.id ? "..." : "Déconnecter"}
+                  {revokingId === s.id ? "..." : L("Déconnecter", "Sign out")}
                 </Btn>
               )}
             </View>
@@ -166,21 +167,21 @@ export default function SecuritySettings() {
         )}
       </Card>
 
-      <Sheet visible={totpSheet} onClose={() => { setTotpSheet(false); setTotp(null); }} title="Activer le 2FA" height="70%">
+      <Sheet visible={totpSheet} onClose={() => { setTotpSheet(false); setTotp(null); }} title={L("Activer le 2FA", "Enable 2FA")} height="70%">
         {!totp ? (
           <ActivityIndicator color={T.brand} />
         ) : (
           <>
             <Text style={{ fontSize: 13, color: T.muted, marginBottom: 16, lineHeight: 20 }}>
-              Scanne ce QR code avec Google Authenticator, Authy, ou une app équivalente.
+              {L("Scanne ce QR code avec Google Authenticator, Authy, ou une app équivalente.", "Scan this QR code with Google Authenticator, Authy or a similar app.")}
             </Text>
             <View style={{ alignItems: "center", marginBottom: 16 }}>
               <QrCodeSvg value={totp.uri} frameSize={200} />
             </View>
             <Text style={{ fontSize: 11, color: T.hint, textAlign: "center", marginBottom: 16 }}>
-              Impossible de scanner ? Entre ce code manuellement : {totp.secret}
+              {L("Impossible de scanner ? Entre ce code manuellement :", "Cannot scan? Enter this code manually:")} {totp.secret}
             </Text>
-            <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 6 }}>Code à 6 chiffres</Text>
+            <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 6 }}>{L("Code à 6 chiffres", "6-digit code")}</Text>
             <TextInput
               value={code}
               onChangeText={setCode}
@@ -190,7 +191,7 @@ export default function SecuritySettings() {
               style={{ borderWidth: 1, borderColor: T.border, borderRadius: 8, padding: 12, fontSize: 20, letterSpacing: 6, textAlign: "center", marginBottom: 16 }}
             />
             <Btn onPress={verifyCode} disabled={code.length !== 6 || verifying}>
-              {verifying ? "Vérification..." : "Confirmer"}
+              {verifying ? L("Vérification...", "Checking...") : L("Confirmer", "Confirm")}
             </Btn>
           </>
         )}
