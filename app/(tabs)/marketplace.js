@@ -1,4 +1,6 @@
 // app/(tabs)/marketplace.js
+//
+// Parité avec MarketplacePage.jsx (web) 
 
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Alert, Linking } from "react-native";
@@ -9,7 +11,6 @@ import {
   getListings, getMyListings, createListing, updateListing,
   deleteListing, expressInterest, reportListing, blockPoster, getModeration,
 } from "../../src/lib/db";
-import { checkRateLimit } from "../../src/lib/security";
 import { hasBannedWords } from "../../src/lib/moderation";
 import { useTranslation } from "../../src/hooks/i18n/index.js";
 import {
@@ -23,7 +24,6 @@ const PAGE_SIZE = 24;
 const SUPPORT_EMAIL = "contact@vimen.app"; 
 const MATERIAL_CATEGORIES = ["Electrical", "Plumbing", "General", "Safety", "Tools", "Other"];
 const MATERIAL_CONDITIONS = ["New", "Like new", "Used", "For parts"];
-
 
 const FR = {
   "All trades": "Tous les métiers", Other: "Autre",
@@ -79,7 +79,7 @@ export default function MarketplaceScreen() {
   const [interestOpen, setInterestOpen] = useState(false);
   const [delId, setDelId]         = useState(null);
   const [saving,    setSaving]    = useState(false);
-  const [postStep,  setPostStep]  = useState(1); // 1=type, 2=details, 3=contact
+  const [postStep,  setPostStep]  = useState(1); 
   const [postType,  setPostType]  = useState("demand");
   const [postForm,  setPostForm]  = useState({});
   const [intForm,   setIntForm]   = useState({ name: "", email: "", phone: "", message: "" });
@@ -184,12 +184,6 @@ export default function MarketplaceScreen() {
       return;
     }
     setSaving(true);
-    const rateLimitMsg = await checkRateLimit("booking_request", { identifier: postForm.contact_email.trim() });
-    // "booking_request" réutilisé comme catégorie générique de rate limit
-    // pour les actions publiques à volume modéré côté mobile — pas besoin
-    // d'une entrée LIMITS séparée juste pour ça.
-    if (rateLimitMsg) { setSaving(false); Alert.alert(rateLimitMsg); return; }
-
     const payload = {
       type: postType,
       title: postForm.title,
@@ -242,10 +236,12 @@ export default function MarketplaceScreen() {
       return;
     }
     setSaving(true);
-    const rateLimitMsg = await checkRateLimit("booking_request", { identifier: intForm.email.trim() });
-    if (rateLimitMsg) { setSaving(false); Alert.alert(rateLimitMsg); return; }
-    await expressInterest(detail.id, { ...intForm, profile_id: profile?.id ?? null });
+    const { error: interestError } = await expressInterest(detail.id, { ...intForm, profile_id: profile?.id ?? null });
     setSaving(false);
+    if (interestError) {
+      Alert.alert(L("Le message n'a pas pu être envoyé.", "Your message could not be sent."));
+      return;
+    }
     setInterestOpen(false);
     setDetail(null);
     Alert.alert(t("marketplace.interestSentTitle"), t("marketplace.interestSentMessage"));
