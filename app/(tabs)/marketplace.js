@@ -1,6 +1,4 @@
 // app/(tabs)/marketplace.js
-//
-// Parité avec MarketplacePage.jsx (web) 
 
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Alert, Linking } from "react-native";
@@ -22,9 +20,35 @@ import { T, SS, fmt } from "../../src/styles/tokens";
 import { VERTICALS } from "../../src/lib/professions";
 
 const PAGE_SIZE = 24;
-const SUPPORT_EMAIL = "contact@vimen.com"; 
+const SUPPORT_EMAIL = "contact@vimen.app"; 
 const MATERIAL_CATEGORIES = ["Electrical", "Plumbing", "General", "Safety", "Tools", "Other"];
 const MATERIAL_CONDITIONS = ["New", "Like new", "Used", "For parts"];
+
+
+const FR = {
+  "All trades": "Tous les métiers", Other: "Autre",
+  Electrician: "Électricien", Plumber: "Plombier", Builder: "Maçon", "HVAC Engineer": "Chauffagiste / climaticien",
+  Decorator: "Peintre décorateur", Roofer: "Couvreur", Carpenter: "Menuisier", Glazier: "Vitrier",
+  Landscaper: "Paysagiste", Plasterer: "Plâtrier", Tiler: "Carreleur", Welder: "Soudeur",
+  Hairdresser: "Coiffeur", "Nail Technician": "Prothésiste ongulaire", "Spa Therapist": "Praticien spa",
+  "Massage Therapist": "Masseur", Beautician: "Esthéticien", Barber: "Barbier", "Makeup Artist": "Maquilleur",
+  "Lash Technician": "Technicien cils", "Personal Trainer": "Coach sportif",
+  Lawyer: "Avocat", Notary: "Notaire", Accountant: "Comptable", Consultant: "Consultant",
+  "Therapist / Psychologist": "Thérapeute / psychologue", Architect: "Architecte",
+  "Financial Advisor": "Conseiller financier", "Tax Advisor": "Conseiller fiscal", Surveyor: "Géomètre",
+  "Trade & construction": "Bâtiment et travaux", "Beauty & wellness": "Beauté et bien-être",
+  "Professional services": "Services professionnels",
+  Electrical: "Électricité", Plumbing: "Plomberie", General: "Général", Safety: "Sécurité", Tools: "Outillage",
+  New: "Neuf", "Like new": "Comme neuf", Used: "Occasion", "For parts": "Pour pièces",
+  Subcontracting: "Sous-traitance", "Full-time": "Temps plein", "Part-time": "Temps partiel", Temporary: "Temporaire",
+  CDI: "CDI", CDD: "CDD", Interim: "Intérim", Apprenticeship: "Apprentissage",
+};
+const CONTRACT_TYPES = ["Subcontracting", "Full-time", "Part-time", "Temporary"];
+const CONTACT_METHODS = {
+  both: ["Email ou téléphone", "Email or phone"],
+  email: ["Email", "Email"],
+  phone: ["Téléphone", "Phone"],
+};
 
 const PROFESSION_GROUPS = Object.values(VERTICALS)
   .filter(v => v.id !== "other")
@@ -37,7 +61,7 @@ export default function MarketplaceScreen() {
   const { profile } = useProfile();
   const { getToken } = useAuth();
 
-  const [view, setView]           = useState("browse"); // browse | mine
+  const [view, setView]           = useState("browse"); 
   const [listings, setListings]   = useState([]);
   const [myListings, setMyListings] = useState([]);
   const [loading,  setLoading]    = useState(true);
@@ -63,6 +87,15 @@ export default function MarketplaceScreen() {
   const [moderation, setModeration] = useState({ reports: [], blocks: [] });
   const [rulesAccepted, setRulesAccepted] = useState(false);
   const L = (fr, en) => (lang === "fr" ? fr : en);
+  const tr = (value) => (lang === "fr" ? FR[value] ?? value : value);
+  // SelectPicker ne gère que du texte : on affiche la traduction et on retrouve la valeur d'origine
+  const fromLabel = (values, label) => values.find(v => tr(v) === label) ?? label;
+  const allTrades = PROFESSION_GROUPS.flatMap(g => g.options).concat("All trades");
+  const tradeGroups = [
+    { label: t("marketplace.anyNotSpecified"), options: [tr("All trades")] },
+    ...PROFESSION_GROUPS.map(g => ({ label: tr(g.label), options: g.options.map(tr) })),
+  ];
+  const methodLabel = (id) => L(...CONTACT_METHODS[id]);
 
   useEffect(() => {
     if (profile?.id) getModeration(profile.id).then(setModeration);
@@ -79,7 +112,7 @@ export default function MarketplaceScreen() {
     demand:      { label: t("marketplace.typeDemand"),      color: T.blueBg,  text: T.blue  },
     sale:        { label: t("marketplace.typeSale"),        color: T.amberBg, text: T.amber },
     recruitment: { label: t("marketplace.typeRecruitment"), color: T.greenBg, text: T.green },
-    materials:   { label: t("marketplace.typeMaterials") || "Materials", color: T.purpleBg ?? T.surface2, text: T.purple ?? T.text },
+    materials:   { label: t("marketplace.typeMaterials"), color: T.purpleBg ?? T.surface2, text: T.purple ?? T.text },
   };
 
   function timeAgo(d) {
@@ -105,7 +138,7 @@ export default function MarketplaceScreen() {
       setHasMore((data ?? []).length === PAGE_SIZE);
       setPage(targetPage);
     } catch {
-      setError(t("marketplace.loadErrorWhat") || "Failed to load marketplace listings");
+      setError(t("marketplace.loadErrorWhat"));
     }
     if (refresh) setRefreshing(false); else setLoading(false);
   }, [typeFilter, filterTrade, filterUrgent, t]);
@@ -135,11 +168,11 @@ export default function MarketplaceScreen() {
 
   async function handlePost() {
     if (!postForm.title || !postForm.description || !postForm.location) {
-      Alert.alert(t("marketplace.postRequiredFields") || "Please fill in title, description and location.");
+      Alert.alert(t("marketplace.postRequiredFields"));
       return;
     }
     if (!postForm.contact_email) {
-      Alert.alert(t("marketplace.toast.requiredContact") || "Contact email is required.");
+      Alert.alert(t("marketplace.toast.requiredContact"));
       return;
     }
     if (hasBannedWords(postForm.title, postForm.description, postForm.business_type, postForm.experience_req)) {
@@ -192,7 +225,7 @@ export default function MarketplaceScreen() {
 
     const { data, error: err } = await createListing(profile?.id ?? null, payload);
     setSaving(false);
-    if (err) { Alert.alert(t("marketplace.postFailed") || "Could not publish your listing."); return; }
+    if (err) { Alert.alert(t("marketplace.postFailed")); return; }
     setListings(prev => [data, ...prev]);
     setPostOpen(false);
     setPostStep(1);
@@ -201,7 +234,7 @@ export default function MarketplaceScreen() {
 
   async function handleInterest() {
     if (!intForm.name || !intForm.email) {
-      Alert.alert(t("marketplace.nameEmailRequired") || "Name and email are required.");
+      Alert.alert(t("marketplace.nameEmailRequired"));
       return;
     }
     if (hasBannedWords(intForm.message)) {
@@ -215,7 +248,7 @@ export default function MarketplaceScreen() {
     setSaving(false);
     setInterestOpen(false);
     setDetail(null);
-    Alert.alert(t("marketplace.interestSentTitle") || "Sent!", t("marketplace.interestSentMessage") || "The poster will get back to you.");
+    Alert.alert(t("marketplace.interestSentTitle"), t("marketplace.interestSentMessage"));
   }
 
   function handleReport(listing) {
@@ -265,7 +298,7 @@ export default function MarketplaceScreen() {
     ["demand", t("marketplace.tabDemands")],
     ["sale", t("marketplace.tabForSale")],
     ["recruitment", t("marketplace.tabHiring")],
-    ["materials", t("marketplace.tabMaterials") || "Materials"],
+    ["materials", t("marketplace.tabMaterials")],
   ];
 
   const activeList = view === "browse" ? displayed : myListings;
@@ -283,7 +316,7 @@ export default function MarketplaceScreen() {
 
         {/* Browse / Mine toggle */}
         <View style={[SS.row, { gap: 8, marginTop: 12 }]}>
-          {[["browse", t("marketplace.viewBrowse") || "Browse"], ["mine", t("marketplace.viewMine") || "My listings"]].map(([id, label]) => (
+          {[["browse", t("marketplace.viewBrowse")], ["mine", t("marketplace.viewMine")]].map(([id, label]) => (
             <TouchableOpacity key={id} onPress={() => setView(id)}
               style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: T.r.full, backgroundColor: view === id ? T.text : T.surface2 }}>
               <Text style={{ fontSize: 12, fontWeight: "700", color: view === id ? "#fff" : T.muted }}>{label}</Text>
@@ -296,7 +329,7 @@ export default function MarketplaceScreen() {
             <Input
               value={search}
               onChangeText={setSearch}
-              placeholder={t("marketplace.searchPlaceholder") || "Search listings..."}
+              placeholder={t("marketplace.searchPlaceholder")}
               style={{ marginTop: 12 }}
             />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
@@ -312,9 +345,9 @@ export default function MarketplaceScreen() {
             <View style={[SS.row, { gap: 10, marginTop: 10, alignItems: "center" }]}>
               <View style={{ flex: 1 }}>
                 <SelectPicker
-                  value={filterTrade}
-                  options={[{ label: t("marketplace.anyNotSpecified") || "Any trade", options: ["All trades"] }, ...PROFESSION_GROUPS]}
-                  onChange={setFilterTrade}
+                  value={tr(filterTrade)}
+                  options={tradeGroups}
+                  onChange={v => setFilterTrade(fromLabel(allTrades, v))}
                 />
               </View>
               <View style={[SS.row, { gap: 6 }]}>
@@ -332,10 +365,10 @@ export default function MarketplaceScreen() {
       >
         {view === "browse" && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-            <MetricCard label={t("marketplace.stats.activeDemands") || "Demands"} value={visible.filter(l => l.type === "demand").length} />
-            <MetricCard label={t("marketplace.stats.businessesForSale") || "For sale"} value={visible.filter(l => l.type === "sale").length} />
-            <MetricCard label={t("marketplace.stats.recruitmentPosts") || "Hiring"} value={visible.filter(l => l.type === "recruitment").length} />
-            <MetricCard label={t("marketplace.stats.materialsForSale") || "Materials"} value={visible.filter(l => l.type === "materials").length} />
+            <MetricCard label={t("marketplace.stats.activeDemands")} value={visible.filter(l => l.type === "demand").length} />
+            <MetricCard label={t("marketplace.stats.businessesForSale")} value={visible.filter(l => l.type === "sale").length} />
+            <MetricCard label={t("marketplace.stats.recruitmentPosts")} value={visible.filter(l => l.type === "recruitment").length} />
+            <MetricCard label={t("marketplace.stats.materialsForSale")} value={visible.filter(l => l.type === "materials").length} />
           </View>
         )}
 
@@ -349,7 +382,7 @@ export default function MarketplaceScreen() {
           <Spinner />
         ) : activeList.length === 0 ? (
           <EmptyState
-            message={view === "browse" ? t("marketplace.noneYet") : (t("marketplace.noneMine") || "You haven't posted anything yet.")}
+            message={view === "browse" ? t("marketplace.noneYet") : t("marketplace.noneMine")}
             action={<Btn size="sm" onPress={() => setPostOpen(true)}>{t("marketplace.postFirst")}</Btn>}
           />
         ) : (
@@ -363,13 +396,13 @@ export default function MarketplaceScreen() {
                       <Text style={{ fontSize: 12, fontWeight: "700", color: meta.text }}>{meta.label}</Text>
                     </View>
                     {l.urgent && <Badge color="red">{t("marketplace.urgent")}</Badge>}
-                    {l.status === "closed" && <Badge color="gray">{t("marketplace.closed") || "Closed"}</Badge>}
+                    {l.status === "closed" && <Badge color="gray">{t("marketplace.closed")}</Badge>}
                     <Text style={{ fontSize: 11, color: T.hint, marginLeft: "auto" }}>{timeAgo(l.created_at)}</Text>
                   </View>
                   <Text style={{ fontSize: 15, fontWeight: "700", marginBottom: 4 }} numberOfLines={2}>{l.title}</Text>
                   <Text style={{ fontSize: 13, color: T.muted, marginBottom: 10 }} numberOfLines={2}>{l.description}</Text>
                   <View style={[SS.row, { gap: 8, flexWrap: "wrap" }]}>
-                    {l.trade && <Text style={{ fontSize: 12, color: T.muted }}>{l.trade}</Text>}
+                    {l.trade && <Text style={{ fontSize: 12, color: T.muted }}>{tr(l.trade)}</Text>}
                     {l.location && <Text style={{ fontSize: 12, color: T.muted }}>{l.location}</Text>}
                     {l.budget && <Text style={{ fontSize: 13, fontWeight: "700", color: T.brand, marginLeft: "auto" }}>{fmt(l.budget)}</Text>}
                     {l.salary_range && <Text style={{ fontSize: 13, fontWeight: "700", color: T.brand, marginLeft: "auto" }}>{l.salary_range}</Text>}
@@ -383,10 +416,10 @@ export default function MarketplaceScreen() {
                         style={{ flex: 1 }}
                         onPress={() => updateListing(l.id, { status: l.status === "active" ? "closed" : "active" }).then(loadMine)}
                       >
-                        {l.status === "active" ? (t("marketplace.close") || "Close") : (t("marketplace.reopen") || "Reopen")}
+                        {l.status === "active" ? (t("marketplace.close")) : (t("marketplace.reopen"))}
                       </Btn>
                       <Btn size="sm" variant="danger" style={{ flex: 1 }} onPress={() => setDelId(l.id)}>
-                        {t("marketplace.delete") || "Delete"}
+                        {t("marketplace.delete")}
                       </Btn>
                     </View>
                   )}
@@ -398,7 +431,7 @@ export default function MarketplaceScreen() {
 
         {view === "browse" && hasMore && !search && !loading && activeList.length > 0 && (
           <Btn variant="ghost" onPress={() => load(page + 1)} style={{ marginTop: 4 }}>
-            {t("marketplace.loadMore") || "Load more"}
+            {t("marketplace.loadMore")}
           </Btn>
         )}
 
@@ -413,17 +446,17 @@ export default function MarketplaceScreen() {
           <>
             <Text style={{ fontSize: 18, fontWeight: "800", marginBottom: 8, letterSpacing: -0.3 }}>{detail.title}</Text>
             <View style={[SS.row, { gap: 10, marginBottom: 14, flexWrap: "wrap" }]}>
-              {detail.trade    && <Text style={{ fontSize: 12, color: T.muted }}>{detail.trade}</Text>}
+              {detail.trade    && <Text style={{ fontSize: 12, color: T.muted }}>{tr(detail.trade)}</Text>}
               {detail.location && <Text style={{ fontSize: 12, color: T.muted }}>{detail.location}</Text>}
             </View>
             <Text style={{ fontSize: 14, color: T.muted, lineHeight: 22, marginBottom: 16 }}>{detail.description}</Text>
             {detail.budget         && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.budgetLabel")}</Text><Text style={{ fontWeight: "700", fontSize: 15, color: T.brand }}>{fmt(detail.budget)}</Text></View>}
             {detail.salary_range   && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.salaryRateLabel")}</Text><Text style={{ fontWeight: "700", fontSize: 15, color: T.brand }}>{detail.salary_range}</Text></View>}
-            {detail.contract_type  && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.contractLabel")}</Text><Text style={{ fontWeight: "600" }}>{detail.contract_type}</Text></View>}
+            {detail.contract_type  && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.contractLabel")}</Text><Text style={{ fontWeight: "600" }}>{tr(detail.contract_type)}</Text></View>}
             {detail.annual_revenue && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.annualRevenueLabel")}</Text><Text style={{ fontWeight: "700" }}>{fmt(detail.annual_revenue)}</Text></View>}
-            {detail.category       && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.categoryLabel") || "Category"}</Text><Text style={{ fontWeight: "600" }}>{detail.category}</Text></View>}
-            {detail.condition      && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.conditionLabel") || "Condition"}</Text><Text style={{ fontWeight: "600" }}>{detail.condition}</Text></View>}
-            {detail.quantity       && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.quantityLabel") || "Quantity"}</Text><Text style={{ fontWeight: "600" }}>{detail.quantity}</Text></View>}
+            {detail.category       && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.categoryLabel")}</Text><Text style={{ fontWeight: "600" }}>{tr(detail.category)}</Text></View>}
+            {detail.condition      && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.conditionLabel")}</Text><Text style={{ fontWeight: "600" }}>{tr(detail.condition)}</Text></View>}
+            {detail.quantity       && <View style={[SS.spaceBetween, { marginBottom: 8 }]}><Text style={{ color: T.muted }}>{t("marketplace.quantityLabel")}</Text><Text style={{ fontWeight: "600" }}>{detail.quantity}</Text></View>}
             <View style={{ marginTop: 20 }}>
               <Btn fullWidth onPress={() => { setIntForm({ name: profile?.name ?? "", email: profile?.email ?? "", phone: profile?.phone ?? "", message: "" }); setInterestOpen(true); }}>
                 {t("marketplace.imInterested")}
@@ -464,7 +497,7 @@ export default function MarketplaceScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <Btn fullWidth onPress={() => setPostStep(2)}>{t("common.next") || "Next"}</Btn>
+            <Btn fullWidth onPress={() => setPostStep(2)}>{t("common.next")}</Btn>
           </>
         )}
 
@@ -473,9 +506,9 @@ export default function MarketplaceScreen() {
             <Field label={t("marketplace.titleRequired")}><Input value={postForm.title ?? ""} onChangeText={v => setPostForm(p => ({ ...p, title: v }))} placeholder={t("marketplace.titlePlaceholder")} autoFocus /></Field>
             <Field label={t("marketplace.descriptionRequired")}><Input value={postForm.description ?? ""} onChangeText={v => setPostForm(p => ({ ...p, description: v }))} placeholder={t("marketplace.descriptionPlaceholder")} multiline numberOfLines={3} /></Field>
             <Field label={t("marketplace.professionLabel")}>
-              <SelectPicker value={postForm.trade ?? "All trades"} options={[{ label: t("marketplace.anyNotSpecified"), options: ["All trades"] }, ...PROFESSION_GROUPS]} onChange={v => setPostForm(p => ({ ...p, trade: v }))} />
+              <SelectPicker value={tr(postForm.trade ?? "All trades")} options={tradeGroups} onChange={v => setPostForm(p => ({ ...p, trade: fromLabel(allTrades, v) }))} />
             </Field>
-            <Field label={t("marketplace.locationRequired")}><Input value={postForm.location ?? ""} onChangeText={v => setPostForm(p => ({ ...p, location: v }))} placeholder="e.g. Rouen (76)" /></Field>
+            <Field label={t("marketplace.locationRequired")}><Input value={postForm.location ?? ""} onChangeText={v => setPostForm(p => ({ ...p, location: v }))} placeholder={L("ex. Rouen (76)", "e.g. Rouen (76)")} /></Field>
 
             {postType !== "recruitment" && postType !== "materials" && (
               <Field label={postType === "sale" ? t("marketplace.askingPriceLabel") : t("marketplace.budgetFieldLabel")}>
@@ -484,50 +517,50 @@ export default function MarketplaceScreen() {
             )}
 
             {postType === "demand" && (
-              <Field label={t("marketplace.workStartLabel") || "Preferred start date"}>
+              <Field label={t("marketplace.workStartLabel")}>
                 <Input value={postForm.work_start_date ?? ""} onChangeText={v => setPostForm(p => ({ ...p, work_start_date: v }))} placeholder="YYYY-MM-DD" />
               </Field>
             )}
 
             {postType === "sale" && (
               <>
-                <Field label={t("marketplace.businessTypeLabel") || "Business type"}><Input value={postForm.business_type ?? ""} onChangeText={v => setPostForm(p => ({ ...p, business_type: v }))} /></Field>
+                <Field label={t("marketplace.businessTypeLabel")}><Input value={postForm.business_type ?? ""} onChangeText={v => setPostForm(p => ({ ...p, business_type: v }))} /></Field>
                 <Field label={t("marketplace.annualRevenueLabel")}><Input value={postForm.annual_revenue ?? ""} onChangeText={v => setPostForm(p => ({ ...p, annual_revenue: v }))} keyboardType="decimal-pad" /></Field>
-                <Field label={t("marketplace.employeesLabel") || "Employees"}><Input value={postForm.employees ?? ""} onChangeText={v => setPostForm(p => ({ ...p, employees: v }))} keyboardType="number-pad" /></Field>
+                <Field label={t("marketplace.employeesLabel")}><Input value={postForm.employees ?? ""} onChangeText={v => setPostForm(p => ({ ...p, employees: v }))} keyboardType="number-pad" /></Field>
               </>
             )}
 
             {postType === "recruitment" && (
               <>
                 <Field label={t("marketplace.contractLabel")}>
-                  <SelectPicker value={postForm.contract_type ?? "Subcontracting"} options={["Subcontracting", "Full-time", "Part-time", "Temporary"]} onChange={v => setPostForm(p => ({ ...p, contract_type: v }))} />
+                  <SelectPicker value={tr(postForm.contract_type ?? "Subcontracting")} options={CONTRACT_TYPES.map(tr)} onChange={v => setPostForm(p => ({ ...p, contract_type: fromLabel(CONTRACT_TYPES, v) }))} />
                 </Field>
-                <Field label={t("marketplace.experienceLabel") || "Experience required"}><Input value={postForm.experience_req ?? ""} onChangeText={v => setPostForm(p => ({ ...p, experience_req: v }))} /></Field>
-                <Field label={t("marketplace.salaryDayRateLabel")}><Input value={postForm.salary_range ?? ""} onChangeText={v => setPostForm(p => ({ ...p, salary_range: v }))} placeholder="e.g. €200–250/day" /></Field>
+                <Field label={t("marketplace.experienceLabel")}><Input value={postForm.experience_req ?? ""} onChangeText={v => setPostForm(p => ({ ...p, experience_req: v }))} /></Field>
+                <Field label={t("marketplace.salaryDayRateLabel")}><Input value={postForm.salary_range ?? ""} onChangeText={v => setPostForm(p => ({ ...p, salary_range: v }))} placeholder={L("ex. 200–250 €/jour", "e.g. €200–250/day")} /></Field>
               </>
             )}
 
             {postType === "materials" && (
               <>
-                <Field label={t("marketplace.categoryLabel") || "Category"}>
-                  <SelectPicker value={postForm.category ?? MATERIAL_CATEGORIES[0]} options={MATERIAL_CATEGORIES} onChange={v => setPostForm(p => ({ ...p, category: v }))} />
+                <Field label={t("marketplace.categoryLabel")}>
+                  <SelectPicker value={tr(postForm.category ?? MATERIAL_CATEGORIES[0])} options={MATERIAL_CATEGORIES.map(tr)} onChange={v => setPostForm(p => ({ ...p, category: fromLabel(MATERIAL_CATEGORIES, v) }))} />
                 </Field>
-                <Field label={t("marketplace.conditionLabel") || "Condition"}>
-                  <SelectPicker value={postForm.condition ?? MATERIAL_CONDITIONS[0]} options={MATERIAL_CONDITIONS} onChange={v => setPostForm(p => ({ ...p, condition: v }))} />
+                <Field label={t("marketplace.conditionLabel")}>
+                  <SelectPicker value={tr(postForm.condition ?? MATERIAL_CONDITIONS[0])} options={MATERIAL_CONDITIONS.map(tr)} onChange={v => setPostForm(p => ({ ...p, condition: fromLabel(MATERIAL_CONDITIONS, v) }))} />
                 </Field>
-                <Field label={t("marketplace.quantityLabel") || "Quantity"}><Input value={postForm.quantity ?? "1"} onChangeText={v => setPostForm(p => ({ ...p, quantity: v }))} keyboardType="number-pad" /></Field>
+                <Field label={t("marketplace.quantityLabel")}><Input value={postForm.quantity ?? "1"} onChangeText={v => setPostForm(p => ({ ...p, quantity: v }))} keyboardType="number-pad" /></Field>
                 <Field label={t("marketplace.askingPriceLabel")}><Input value={postForm.budget ?? ""} onChangeText={v => setPostForm(p => ({ ...p, budget: v }))} keyboardType="decimal-pad" /></Field>
               </>
             )}
 
             <View style={[SS.row, { gap: 6, marginVertical: 12, alignItems: "center" }]}>
-              <Text style={{ fontSize: 13, color: T.muted }}>{t("marketplace.markUrgent") || "Mark as urgent"}</Text>
+              <Text style={{ fontSize: 13, color: T.muted }}>{t("marketplace.markUrgent")}</Text>
               <Toggle value={!!postForm.urgent} onValueChange={v => setPostForm(p => ({ ...p, urgent: v }))} />
             </View>
 
             <View style={[SS.row, { gap: 10 }]}>
-              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(1)}>{t("common.back") || "Back"}</Btn>
-              <Btn style={{ flex: 1 }} onPress={() => setPostStep(3)}>{t("common.next") || "Next"}</Btn>
+              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(1)}>{t("common.back")}</Btn>
+              <Btn style={{ flex: 1 }} onPress={() => setPostStep(3)}>{t("common.next")}</Btn>
             </View>
           </>
         )}
@@ -537,8 +570,8 @@ export default function MarketplaceScreen() {
             <Field label={t("marketplace.yourNameLabel")}><Input value={postForm.contact_name ?? ""} onChangeText={v => setPostForm(p => ({ ...p, contact_name: v }))} /></Field>
             <Field label={t("marketplace.yourEmailRequired")}><Input value={postForm.contact_email ?? ""} onChangeText={v => setPostForm(p => ({ ...p, contact_email: v }))} keyboardType="email-address" autoCapitalize="none" /></Field>
             <Field label={t("marketplace.phoneLabel")}><Input value={postForm.contact_phone ?? ""} onChangeText={v => setPostForm(p => ({ ...p, contact_phone: v }))} keyboardType="phone-pad" /></Field>
-            <Field label={t("marketplace.contactMethodLabel") || "Preferred contact method"}>
-              <SelectPicker value={postForm.contact_method ?? "both"} options={["both", "email", "phone"]} onChange={v => setPostForm(p => ({ ...p, contact_method: v }))} />
+            <Field label={t("marketplace.contactMethodLabel")}>
+              <SelectPicker value={methodLabel(postForm.contact_method ?? "both")} options={Object.keys(CONTACT_METHODS).map(methodLabel)} onChange={v => setPostForm(p => ({ ...p, contact_method: Object.keys(CONTACT_METHODS).find(id => methodLabel(id) === v) ?? "both" }))} />
             </Field>
             <View style={[SS.row, { gap: 10, marginVertical: 10, alignItems: "center" }]}>
               <Toggle value={rulesAccepted} onValueChange={setRulesAccepted} />
@@ -548,7 +581,7 @@ export default function MarketplaceScreen() {
               </Text>
             </View>
             <View style={[SS.row, { gap: 10, marginTop: 8 }]}>
-              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(2)}>{t("common.back") || "Back"}</Btn>
+              <Btn variant="ghost" style={{ flex: 1 }} onPress={() => setPostStep(2)}>{t("common.back")}</Btn>
               <Btn style={{ flex: 1 }} onPress={handlePost} disabled={saving}>
                 {saving ? t("marketplace.posting") : t("marketplace.postListingButton")}
               </Btn>
@@ -561,9 +594,9 @@ export default function MarketplaceScreen() {
         visible={!!delId}
         onClose={() => setDelId(null)}
         onConfirm={handleDelete}
-        title={t("marketplace.deleteConfirmTitle") || "Delete this listing?"}
-        message={t("marketplace.deleteConfirmMessage") || "This can't be undone."}
-        confirmLabel={t("marketplace.delete") || "Delete"}
+        title={t("marketplace.deleteConfirmTitle")}
+        message={t("marketplace.deleteConfirmMessage")}
+        confirmLabel={t("marketplace.delete")}
         danger
       />
     </View>
