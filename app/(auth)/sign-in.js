@@ -24,13 +24,13 @@ export default function SignInScreen() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
-    if (!isLoaded) return;
-    const rateLimitMsg = await checkRateLimit("login", { identifier: email.trim() });
-    if (rateLimitMsg) { Alert.alert(t("auth.errors.pleaseWaitTitle"), rateLimitMsg); return; }
+    if (!isLoaded || loading) return;
     setLoading(true);
+    const rateLimitMsg = await checkRateLimit("login", { identifier: email.trim() });
+    if (rateLimitMsg) { Alert.alert(t("auth.errors.pleaseWaitTitle"), rateLimitMsg); setLoading(false); return; }
     try {
       const result = await signIn.create({
-        identifier: email,
+        identifier: email.trim(),
         password: pass,
       });
 

@@ -29,16 +29,23 @@ export default function SignUpScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
   const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+
+  // Un jeton Turnstile ne sert qu'une fois : après un essai, on recharge le widget pour en obtenir un neuf
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaKey(k => k + 1);
+  }
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   async function submit() {
-    if (!isLoaded) return;
+    if (!isLoaded || loading) return;
     setError("");
     if (!agreedToTerms) { setError(t("auth.errors.acceptTerms")); return; }
     if (!captchaToken) { setError(t("auth.errors.completeCaptcha")); return; }
+    setLoading(true); // avant l'appel : empêche un double appui d'envoyer deux fois le même jeton
     const rateLimitMsg = await checkRateLimit("signup", { identifier: email.trim(), turnstileToken: captchaToken });
-    if (rateLimitMsg) { setError(rateLimitMsg); return; }
-    setLoading(true);
+    if (rateLimitMsg) { setError(rateLimitMsg); resetCaptcha(); setLoading(false); return; }
 
     try {
       const trimmedName = name.trim();
@@ -46,7 +53,7 @@ export default function SignUpScreen() {
       const lastName = rest.join(" ");
 
       await signUp.create({
-        emailAddress: email,
+        emailAddress: email.trim(),
         password: pass,
         username: username,
         firstName: firstName || undefined,
@@ -58,6 +65,7 @@ export default function SignUpScreen() {
     } catch (err) {
       console.error(err);
       Alert.alert(t("auth.errors.signUpFailed"), err.errors?.[0]?.longMessage || err.message);
+      resetCaptcha();
     }
     setLoading(false);
   }
@@ -126,7 +134,7 @@ export default function SignUpScreen() {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => { setStep("form"); setError(""); }} style={{ marginTop: 16, alignItems: "center" }}>
+          <TouchableOpacity onPress={() => { setStep("form"); setError(""); resetCaptcha(); }} style={{ marginTop: 16, alignItems: "center" }}>
             <Text style={{ color: T.muted, fontSize: 13, textDecorationLine: "underline" }}>{t("auth.backToSignUp")}</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -189,7 +197,7 @@ export default function SignUpScreen() {
         </View>
 
         <View style={{ marginTop: 14 }}>
-          <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
+          <Turnstile key={captchaKey} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
         </View>
 
         <TouchableOpacity
